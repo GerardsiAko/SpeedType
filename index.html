@@ -1,0 +1,2344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="format-detection" content="telephone=no">
+    <title>SpeedType - Master Your Typing</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #12121a;
+            --bg-tertiary: #1a1a25;
+            --accent-primary: #00d4aa;
+            --accent-secondary: #7c3aed;
+            --accent-error: #ff4757;
+            --accent-success: #2ed573;
+            --text-primary: #f1f2f6;
+            --text-secondary: #a4a4b8;
+            --text-muted: #5f5f7a;
+            --border-color: #2a2a3a;
+        }
+
+        body.light-mode {
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #f1f5f9;
+            --accent-primary: #2563eb;
+            --accent-secondary: #8b5cf6;
+            --accent-error: #ef4444;
+            --accent-success: #10b981;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #94a3b8;
+            --border-color: #e2e8f0;
+        }
+
+        body.light-mode .stat-card,
+        body.light-mode .typing-area,
+        body.light-mode .history-section,
+        body.light-mode .leaderboard-section {
+            background: rgba(255, 255, 255, 0.75);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05), inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+        }
+
+        body.light-mode .stat-card:hover {
+            box-shadow: 0 10px 30px rgba(37, 99, 235, 0.15);
+        }
+
+        body.light-mode #usernameInput,
+        body.light-mode #countrySelect,
+        body.light-mode .theme-toggle {
+            background: rgba(255, 255, 255, 0.8);
+            border-color: #e2e8f0;
+        }
+
+        body.light-mode .text-display {
+            background: rgba(226, 232, 240, 0.9);
+            border-color: #cbd5e1;
+            color: #1e293b;
+        }
+
+        body.light-mode .char.current {
+            background: linear-gradient(135deg, #2563eb, #8b5cf6);
+            box-shadow: 0 0 20px rgba(37, 99, 235, 0.4);
+        }
+
+        body.light-mode .char.correct {
+            color: #059669;
+        }
+
+        body.light-mode .char.incorrect {
+            color: #dc2626;
+            background: rgba(220, 38, 38, 0.1);
+        }
+
+        body.light-mode .char.pending {
+            color: #64748b;
+        }
+
+        body.light-mode .typing-input {
+            background: rgba(226, 232, 240, 0.9);
+            border-color: #cbd5e1;
+            color: #1e293b;
+        }
+
+        body.light-mode .history-item,
+        body.light-mode .leaderboard-item {
+            background: rgba(241, 245, 249, 0.5);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: radial-gradient(circle at top, #11101a 0%, #05050c 40%, #02040b 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            background-attachment: fixed;
+        }
+
+        body::before,
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            background-repeat: repeat;
+        }
+
+        body::before {
+            background-image: radial-gradient(circle 3px at 5% 10%, rgba(255,255,255,0.95), transparent),
+                              radial-gradient(circle 2.5px at 25% 35%, rgba(255,255,255,0.8), transparent),
+                              radial-gradient(circle 2px at 12% 70%, rgba(255,255,255,0.6), transparent),
+                              radial-gradient(circle 1.5px at 40% 20%, rgba(255,255,255,0.45), transparent),
+                              radial-gradient(circle 1px at 72% 10%, rgba(255,255,255,0.5), transparent),
+                              radial-gradient(circle 1.2px at 55% 85%, rgba(255,255,255,0.55), transparent),
+                              radial-gradient(circle 1.8px at 85% 45%, rgba(255,255,255,0.65), transparent),
+                              radial-gradient(circle 1px at 90% 80%, rgba(255,255,255,0.3), transparent),
+                              radial-gradient(circle 180px at 20% 25%, rgba(0,212,170,0.12), transparent 40%),
+                              radial-gradient(circle 260px at 80% 65%, rgba(124,58,237,0.12), transparent 45%);
+            animation: moveStars 40s linear infinite, pulseGlow 18s ease-in-out infinite;
+            opacity: 0.85;
+            background-size: 450px 450px, 450px 450px, 450px 450px, 450px 450px, 450px 450px, 450px 450px, 450px 450px, 450px 450px, 700px 700px, 900px 900px;
+            mix-blend-mode: screen;
+        }
+
+        body::after {
+            background-image: radial-gradient(circle 2px at 20% 20%, rgba(255,255,255,0.75), transparent),
+                              radial-gradient(circle 1.5px at 60% 25%, rgba(255,255,255,0.65), transparent),
+                              radial-gradient(circle 1px at 35% 55%, rgba(255,255,255,0.5), transparent),
+                              radial-gradient(circle 1.3px at 80% 70%, rgba(255,255,255,0.55), transparent),
+                              radial-gradient(circle 1px at 15% 90%, rgba(255,255,255,0.35), transparent),
+                              radial-gradient(circle 0.8px at 92% 30%, rgba(255,255,255,0.4), transparent),
+                              repeating-linear-gradient(45deg, rgba(255,255,255,0.04) 0, rgba(255,255,255,0.04) 1px, transparent 1px, transparent 12px),
+                              radial-gradient(circle at 50% 50%, rgba(255,255,255,0.02), transparent 40%);
+            animation: moveStarsReverse 65s linear infinite, driftWaves 22s ease-in-out infinite;
+            opacity: 0.55;
+            background-size: 350px 350px, 350px 350px, 350px 350px, 350px 350px, 350px 350px, 350px 350px, 800px 800px, 1000px 1000px;
+            filter: blur(0.4px);
+        }
+
+        body.light-mode {
+            background: radial-gradient(ellipse at 50% -20%, #fff7ed 0%, #fef3c7 25%, #fde68a 50%, #f9fafb 100%);
+        }
+
+        body.light-mode::before {
+            background-image: radial-gradient(circle 4px at 8% 15%, rgba(255, 248, 220, 1), transparent),
+                              radial-gradient(circle 3px at 25% 8%, rgba(255, 245, 224, 0.95), transparent),
+                              radial-gradient(circle 2.5px at 45% 20%, rgba(255, 253, 240, 0.85), transparent),
+                              radial-gradient(circle 2px at 65% 12%, rgba(255, 251, 235, 0.9), transparent),
+                              radial-gradient(circle 1.8px at 88% 18%, rgba(255, 249, 220, 0.85), transparent),
+                              radial-gradient(circle 3px at 12% 45%, rgba(255, 248, 220, 0.75), transparent),
+                              radial-gradient(circle 2px at 35% 55%, rgba(255, 245, 230, 0.7), transparent),
+                              radial-gradient(circle 2.5px at 55% 40%, rgba(255, 253, 240, 0.8), transparent),
+                              radial-gradient(circle 1.5px at 75% 50%, rgba(255, 250, 235, 0.65), transparent),
+                              radial-gradient(circle 1.8px at 92% 42%, rgba(255, 248, 220, 0.7), transparent),
+                              radial-gradient(circle 2px at 18% 75%, rgba(255, 245, 230, 0.6), transparent),
+                              radial-gradient(circle 1.5px at 42% 85%, rgba(255, 251, 235, 0.55), transparent),
+                              radial-gradient(circle 2.2px at 62% 78%, rgba(255, 253, 245, 0.7), transparent),
+                              radial-gradient(circle 1.2px at 82% 88%, rgba(255, 250, 240, 0.5), transparent),
+                              radial-gradient(circle 280px at 5% 5%, rgba(255, 200, 100, 0.15), transparent 50%),
+                              radial-gradient(circle 350px at 95% 15%, rgba(255, 180, 80, 0.12), transparent 45%),
+                              radial-gradient(circle 200px at 50% 30%, rgba(255, 220, 150, 0.1), transparent 40%),
+                              radial-gradient(circle 180px at 85% 55%, rgba(255, 190, 90, 0.08), transparent 40%);
+            animation: sunFloat 25s ease-in-out infinite, sunPulse 8s ease-in-out infinite;
+            opacity: 1;
+            mix-blend-mode: normal;
+        }
+
+        body.light-mode::after {
+            background-image: radial-gradient(circle 2px at 15% 25%, rgba(255, 250, 235, 0.7), transparent),
+                              radial-gradient(circle 1.5px at 40% 15%, rgba(255, 252, 245, 0.6), transparent),
+                              radial-gradient(circle 1px at 60% 35%, rgba(255, 251, 240, 0.5), transparent),
+                              radial-gradient(circle 1.3px at 80% 22%, rgba(255, 249, 235, 0.55), transparent),
+                              radial-gradient(circle 1px at 25% 50%, rgba(255, 250, 240, 0.45), transparent),
+                              radial-gradient(circle 0.8px at 50% 45%, rgba(255, 251, 242, 0.4), transparent),
+                              radial-gradient(circle 1.2px at 70% 52%, rgba(255, 250, 235, 0.5), transparent),
+                              radial-gradient(circle 1px at 90% 48%, rgba(255, 249, 240, 0.35), transparent),
+                              radial-gradient(circle 1px at 30% 70%, rgba(255, 251, 245, 0.4), transparent),
+                              radial-gradient(circle 0.9px at 55% 80%, rgba(255, 250, 240, 0.35), transparent),
+                              radial-gradient(circle 1.1px at 75% 75%, rgba(255, 252, 245, 0.4), transparent),
+                              radial-gradient(circle 400px at 10% 0%, rgba(255, 220, 100, 0.06), transparent 50%),
+                              radial-gradient(circle 300px at 90% 10%, rgba(255, 200, 80, 0.05), transparent 45%),
+                              radial-gradient(circle 250px at 50% 5%, rgba(255, 230, 120, 0.04), transparent 40%),
+                              repeating-linear-gradient(55deg, rgba(255, 250, 240, 0.015) 0, rgba(255, 250, 240, 0.015) 1px, transparent 1px, transparent 20px);
+            animation: sunFloatReverse 35s linear infinite, sunDrift 15s ease-in-out infinite;
+            opacity: 0.7;
+            filter: blur(0.5px);
+            mix-blend-mode: normal;
+        }
+
+        @keyframes moveStars {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(-220px, 220px); }
+        }
+
+        @keyframes moveStarsReverse {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(220px, -220px); }
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 0.82; transform: scale(1); }
+            50% { opacity: 0.95; transform: scale(1.02); }
+        }
+
+        @keyframes sunFloat {
+            0%, 100% { transform: translate(0, 0); }
+            25% { transform: translate(30px, 15px); }
+            50% { transform: translate(15px, 30px); }
+            75% { transform: translate(-20px, 20px); }
+        }
+
+        @keyframes sunPulse {
+            0%, 100% { opacity: 0.9; }
+            50% { opacity: 1; }
+        }
+
+        @keyframes sunFloatReverse {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(-180px, -180px); }
+        }
+
+        @keyframes sunDrift {
+            0%, 100% { background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0; }
+            50% { background-position: 40px -30px, -50px 40px, 30px -50px, -40px -30px, 50px 30px, -30px 50px, 20px -20px, -20px 20px, 30px 30px, -30px -30px, 15px 15px; }
+        }
+
+        @keyframes driftWaves {
+            0% { background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0; }
+            50% { background-position: -120px 70px, 110px -100px, 80px 140px, -150px -90px, 90px -110px, 160px 60px, 140px 40px, -180px 100px; }
+            100% { background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0; }
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding: 2rem 0;
+        }
+
+        .user-settings {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        #usernameInput {
+            padding: 0.625rem 1.25rem;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            border-radius: 50px;
+            color: var(--text-primary);
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.9rem;
+            width: 170px;
+            outline: none;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        #usernameInput:focus {
+            border-color: var(--accent-primary);
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 20px rgba(0, 212, 170, 0.15);
+        }
+
+        #usernameInput::placeholder {
+            color: var(--text-muted);
+        }
+
+        #countrySelect {
+            padding: 0.625rem 1.25rem;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            border-radius: 50px;
+            color: var(--text-primary);
+            font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif;
+            font-size: 0.9rem;
+            outline: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+        }
+
+        #countrySelect:focus {
+            border-color: var(--accent-primary);
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 20px rgba(0, 212, 170, 0.15);
+        }
+
+        #countrySelect option {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif;
+            padding: 0.5rem;
+        }
+
+        .theme-toggle {
+            padding: 0.625rem 1.5rem;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            border-radius: 50px;
+            color: var(--text-primary);
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .theme-toggle:hover {
+            border-color: var(--accent-primary);
+            background: rgba(0, 212, 170, 0.1);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 212, 170, 0.2);
+        }
+
+        .logo {
+            font-family: 'Poppins', sans-serif;
+            font-size: clamp(2.6rem, 5vw, 3.5rem);
+            font-weight: 800;
+            letter-spacing: -0.05em;
+            line-height: 1;
+            margin-bottom: 0.5rem;
+            position: relative;
+            display: inline-block;
+            color: transparent;
+            background: linear-gradient(135deg, #00f5ff 0%, #00d4aa 25%, #4185ff 50%, #7c3aed 75%, #ff3d8a 100%);
+            background-size: 300% 100%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(0, 212, 170, 0.25), 0 0 60px rgba(124, 58, 237, 0.15);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), text-shadow 0.3s ease, filter 0.3s ease;
+            will-change: transform;
+            overflow: visible;
+            animation: logoGradientShift 4s ease infinite, logoFloat 3s ease-in-out infinite;
+            filter: drop-shadow(0 4px 8px rgba(0, 212, 170, 0.15));
+        }
+
+        .logo::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse at 30% 20%, rgba(255, 255, 255, 0.4) 0%, transparent 60%);
+            opacity: 0.6;
+            transform: translateY(-8%) scaleX(1.12);
+            filter: blur(3px);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .logo::after {
+            content: '';
+            position: absolute;
+            left: -40%;
+            top: -10%;
+            width: 150%;
+            height: 120%;
+            background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.5) 45%, rgba(255, 255, 255, 0.8) 50%, rgba(255, 255, 255, 0.5) 55%, transparent 100%);
+            opacity: 0;
+            transform: translateX(-150%) skewX(-20deg);
+            transition: opacity 0.4s ease, transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .logo span {
+            display: inline-block;
+            position: relative;
+            background: inherit;
+            -webkit-background-clip: text;
+            background-clip: text;
+            z-index: 3;
+        }
+
+        .logo:hover {
+            transform: translateY(-4px) scale(1.03) perspective(500px) rotateX(2deg);
+            text-shadow: 0 0 40px rgba(0, 212, 170, 0.5), 0 0 80px rgba(124, 58, 237, 0.35), 0 0 120px rgba(255, 61, 138, 0.2);
+            filter: drop-shadow(0 8px 20px rgba(0, 212, 170, 0.3));
+            animation-play-state: paused;
+        }
+
+        .logo:hover::after {
+            opacity: 1;
+            transform: translateX(100%) skewX(-20deg);
+        }
+
+        .logo:active {
+            transform: scale(0.98) translateY(0);
+        }
+
+        @keyframes logoGradientShift {
+            0% { background-position: 0% 50%; }
+            25% { background-position: 50% 25%; }
+            50% { background-position: 100% 50%; }
+            75% { background-position: 50% 75%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes logoFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+
+        @keyframes logoPulse {
+            0%, 100% { filter: drop-shadow(0 4px 8px rgba(0, 212, 170, 0.15)); }
+            50% { filter: drop-shadow(0 4px 16px rgba(0, 212, 170, 0.35)); }
+        }
+
+        @keyframes logoShine {
+            0% { left: -100%; opacity: 0; }
+            20% { opacity: 0.5; }
+            50% { opacity: 0.8; }
+            80% { opacity: 0.3; }
+            100% { left: 200%; opacity: 0; }
+        }
+
+        body.light-mode .logo {
+            background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 20%, #7c3aed 50%, #db2777 80%, #f43f5e 100%);
+            background-size: 300% 100%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: none;
+            animation: logoGradientShift 4s ease infinite, logoFloat 3s ease-in-out infinite;
+            filter: drop-shadow(0 6px 16px rgba(37, 99, 235, 0.25));
+        }
+
+        body.light-mode .logo::before {
+            display: none;
+        }
+
+        body.light-mode .logo::after {
+            display: block;
+            background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.6) 45%, rgba(255, 255, 255, 0.9) 50%, rgba(255, 255, 255, 0.6) 55%, transparent 100%);
+        }
+
+        body.light-mode .logo:hover {
+            transform: translateY(-4px) scale(1.03) perspective(500px) rotateX(2deg);
+            filter: drop-shadow(0 10px 28px rgba(37, 99, 235, 0.45)) drop-shadow(0 0 20px rgba(124, 58, 237, 0.3));
+            animation-play-state: paused;
+        }
+
+        body.light-mode .logo:hover::after {
+            opacity: 1;
+            transform: translateX(100%) skewX(-20deg);
+        }
+
+        .tagline {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            font-weight: 400;
+            letter-spacing: 0.02em;
+            opacity: 0.9;
+        }
+
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(0, 212, 170, 0.3);
+            box-shadow: 0 10px 40px rgba(0, 212, 170, 0.15);
+        }
+
+        .stat-card:hover::before {
+            opacity: 1;
+        }
+
+        .stat-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 2.25rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-weight: 500;
+        }
+
+        .difficulty-selector {
+            display: flex;
+            justify-content: center;
+            gap: 0.875rem;
+            margin-bottom: 2.5rem;
+            flex-wrap: wrap;
+        }
+
+        .button-wrapper {
+            position: relative;
+            display: inline-block;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .button-wrapper:hover {
+            transform: translateY(-3px);
+        }
+
+        .diff-btn {
+            position: relative;
+            padding: 0.875rem 1.75rem;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 2;
+            overflow: hidden;
+            letter-spacing: 0.02em;
+        }
+
+        .diff-btn:active {
+            transform: scale(0.96);
+            transition: transform 0.1s ease;
+        }
+
+        .effect-layer {
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            width: calc(100% + 4px);
+            height: calc(100% + 4px);
+            pointer-events: none;
+            border-radius: 18px;
+            z-index: 1;
+            transition: all 0.3s ease;
+        }
+
+        .particle-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        /* Keyframes */
+        @keyframes idleGradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes bloom {
+            0% { transform: scale(0); opacity: 0.8; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+
+        @keyframes ripple {
+            0% { transform: scale(0); opacity: 1; }
+            100% { transform: scale(2); opacity: 0; }
+        }
+
+        @keyframes burst {
+            0% { transform: scale(0) rotate(0deg); opacity: 1; }
+            50% { transform: scale(1.2) rotate(180deg); opacity: 0.8; }
+            100% { transform: scale(0) rotate(360deg); opacity: 0; }
+        }
+
+        @keyframes glitch {
+            0%, 100% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); }
+            60% { transform: translate(2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+        }
+
+        @keyframes swirl {
+            0% { transform: rotate(0deg) scale(1); }
+            50% { transform: rotate(180deg) scale(1.1); }
+            100% { transform: rotate(360deg) scale(1); }
+        }
+
+        /* Easy Button */
+        .button-wrapper.easy .diff-btn {
+            background: linear-gradient(135deg, #2ed573, #1e8449);
+            color: white;
+            box-shadow: 0 4px 15px rgba(46, 213, 115, 0.3);
+            animation: idleGradient 6s ease infinite;
+        }
+
+        .button-wrapper.easy:hover .diff-btn {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(46, 213, 115, 0.5);
+        }
+
+        .button-wrapper.easy:hover .effect-layer {
+            background: radial-gradient(circle, rgba(46, 213, 115, 0.4) 0%, transparent 70%);
+            animation: bloom 0.8s ease-out;
+        }
+
+        /* Medium Button */
+        .button-wrapper.medium .diff-btn {
+            background: linear-gradient(135deg, #7c3aed, #4c1d95);
+            color: white;
+            box-shadow: 0 4px 15px rgba(124, 58, 237, 0.3);
+            animation: idleGradient 4s ease infinite;
+        }
+
+        .button-wrapper.medium:hover .diff-btn {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(124, 58, 237, 0.5);
+        }
+
+        .button-wrapper.medium:hover .effect-layer {
+            background: conic-gradient(from 0deg, transparent, rgba(124, 58, 237, 0.6), transparent);
+            animation: ripple 0.6s ease-out;
+        }
+
+        /* Hard Button */
+        .button-wrapper.hard .diff-btn {
+            background: linear-gradient(135deg, #ffa500, #cc8400);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 165, 0, 0.3);
+            animation: idleGradient 3s ease infinite;
+        }
+
+        .button-wrapper.hard:hover .diff-btn {
+            transform: rotateX(10deg) rotateY(-10deg);
+            box-shadow: 0 12px 30px rgba(255, 165, 0, 0.6);
+        }
+
+        .button-wrapper.hard:hover .effect-layer {
+            background: radial-gradient(ellipse, rgba(255, 165, 0, 0.8) 0%, transparent 60%);
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            animation: burst 0.5s ease-out;
+        }
+
+        /* Expert Button */
+        .button-wrapper.expert .diff-btn {
+            background: linear-gradient(135deg, #ff4757, #c44569);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 71, 87, 0.3);
+            animation: idleGradient 2s ease infinite;
+        }
+
+        .button-wrapper.expert:hover .diff-btn {
+            box-shadow: 0 8px 25px rgba(255, 71, 87, 0.5);
+            text-shadow: 2px 2px 0 rgba(0,0,0,0.5), -2px -2px 0 rgba(255,255,255,0.5);
+            animation: glitch 0.3s ease-in-out infinite;
+        }
+
+        /* Extra Button */
+        .button-wrapper.extra .diff-btn {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1, #feca57, #ff9ff3);
+            background-size: 300% 300%;
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+            animation: idleGradient 1.5s ease infinite, swirl 3s ease-in-out infinite;
+        }
+
+        .button-wrapper.extra:hover .diff-btn {
+            transform: rotate(5deg) scale(1.05);
+            box-shadow: 0 12px 35px rgba(255, 107, 107, 0.6);
+        }
+
+        .button-wrapper.active .diff-btn {
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.3), inset 0 0 10px rgba(255, 255, 255, 0.1);
+        }
+
+        .typing-area {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        }
+
+        .text-display {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.625rem;
+            line-height: 2.4;
+            margin-bottom: 1.5rem;
+            min-height: 160px;
+            word-wrap: break-word;
+            word-break: break-word;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 1.5rem;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: var(--text-primary);
+            letter-spacing: 0.02em;
+        }
+
+        .char {
+            transition: color 0.15s ease, background 0.15s ease;
+            padding: 3px 4px;
+            margin: 0 2px;
+            border-radius: 3px;
+            display: inline;
+        }
+
+        .char.current {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: #ffffff;
+            border-radius: 4px;
+            padding: 4px 6px;
+            margin: 0 -3px;
+            box-shadow: 0 0 20px rgba(0, 212, 170, 0.5), 0 2px 8px rgba(0, 0, 0, 0.3);
+            font-weight: 600;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        .char.correct {
+            color: #4ade80;
+            font-weight: 600;
+        }
+
+        .char.incorrect {
+            color: #f87171;
+            font-weight: 600;
+            text-decoration: line-through;
+            text-decoration-color: #f87171;
+            text-decoration-thickness: 2px;
+            background: rgba(248, 113, 113, 0.15);
+        }
+
+        .char.pending {
+            color: var(--text-secondary);
+            font-weight: 400;
+            opacity: 0.85;
+        }
+
+        .typing-input {
+            width: 100%;
+            padding: 1.25rem 1.5rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.25rem;
+            background: rgba(0, 0, 0, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            color: var(--text-primary);
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .typing-input:focus {
+            border-color: var(--accent-primary);
+            background: rgba(0, 0, 0, 0.3);
+            box-shadow: 0 0 25px rgba(0, 212, 170, 0.15);
+        }
+
+        .typing-input.error {
+            border-color: var(--accent-error);
+            animation: shake 0.4s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .btn {
+            padding: 1rem 2.5rem;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-primary), #00b894);
+            color: #0a0a0f;
+            box-shadow: 0 4px 20px rgba(0, 212, 170, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 40px rgba(0, 212, 170, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent-primary);
+            background: rgba(0, 212, 170, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .results-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .results-modal.show {
+            display: flex;
+        }
+
+        .results-content {
+            background: linear-gradient(145deg, rgba(30, 30, 40, 0.95), rgba(20, 20, 30, 0.98));
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 28px;
+            padding: 2.5rem;
+            text-align: center;
+            max-width: 480px;
+            width: 90%;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.5);
+            animation: scaleIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes scaleIn {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .results-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            background: linear-gradient(135deg, #2ed573, #00b894);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .result-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .result-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-2px);
+        }
+
+        .result-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.875rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .result-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+.history-section {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+            margin-bottom: 2rem;
+        }
+
+        .history-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 1.25rem;
+            color: var(--text-secondary);
+            position: relative;
+            display: inline-block;
+        }
+
+        .history-title::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 0;
+            width: 40px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+            border-radius: 2px;
+        }
+
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            max-height: 320px;
+            overflow-y: auto;
+            padding-right: 0.5rem;
+        }
+
+        .history-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .history-list::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 3px;
+        }
+
+        .history-list::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 3px;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.1255rem 1.5rem;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 16px;
+            gap: 1rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .history-item:hover {
+            transform: translateX(4px);
+            border-color: rgba(0, 212, 170, 0.2);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .history-item.easy {
+            border-left: 3px solid #2ed573;
+            background: linear-gradient(90deg, rgba(46, 213, 115, 0.08), transparent);
+        }
+
+        .history-item.medium {
+            border-left: 3px solid #7c3aed;
+            background: linear-gradient(90deg, rgba(124, 58, 237, 0.08), transparent);
+        }
+
+        .history-item.hard {
+            border-left: 3px solid #ffa500;
+            background: linear-gradient(90deg, rgba(255, 165, 0, 0.08), transparent);
+        }
+
+        .history-item.expert {
+            border-left: 3px solid #ff4757;
+            background: linear-gradient(90deg, rgba(255, 71, 87, 0.08), transparent);
+        }
+
+        .history-item.extra {
+            border-left: 3px solid #4ecdc4;
+            background: linear-gradient(90deg, rgba(78, 205, 196, 0.08), transparent);
+        }
+
+        .history-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+            min-width: 160px;
+        }
+
+        .history-date {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .history-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.3rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-primary);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .badge-easy { background: rgba(46, 213, 115, 0.2); color: #a8ffda; }
+        .badge-medium { background: rgba(124, 58, 237, 0.2); color: #d4b3ff; }
+        .badge-hard { background: rgba(255, 165, 0, 0.2); color: #ffe3a8; }
+        .badge-expert { background: rgba(255, 71, 87, 0.2); color: #ffb3b3; }
+        .badge-extra { background: rgba(78, 205, 196, 0.2); color: #e7ffff; }
+
+        .history-stats {
+            display: flex;
+            gap: 1.5rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.95rem;
+        }
+
+        .history-wpm {
+            color: var(--accent-primary);
+        }
+
+        .history-accuracy {
+            color: var(--accent-success);
+        }
+
+ .empty-history {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 2.5rem;
+            font-style: italic;
+        }
+
+        .leaderboard-section {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .leaderboard-filter {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .leaderboard-filter label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .leaderboard-filter select {
+            padding: 0.625rem 1.25rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            border-radius: 50px;
+            color: var(--text-primary);
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.85rem;
+            outline: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .leaderboard-filter select:focus {
+            border-color: var(--accent-primary);
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 15px rgba(0, 212, 170, 0.15);
+        }
+
+        .leaderboard-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 0.5rem;
+        }
+
+        .leaderboard-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .leaderboard-list::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 3px;
+        }
+
+        .leaderboard-list::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 3px;
+        }
+
+        .leaderboard-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.25rem;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .leaderboard-item:hover {
+            background: rgba(255, 255, 255, 0.06);
+            transform: translateX(4px);
+        }
+
+        .leaderboard-rank {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            font-size: 1.1rem;
+            width: 40px;
+        }
+
+        .rank-1 { color: #ffd700; text-shadow: 0 0 15px rgba(255, 215, 0, 0.5); }
+        .rank-2 { color: #c0c0c0; text-shadow: 0 0 10px rgba(192, 192, 192, 0.4); }
+        .rank-3 { color: #cd7f32; text-shadow: 0 0 10px rgba(205, 127, 50, 0.4); }
+
+        .leaderboard-user {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex: 1;
+        }
+
+        .leaderboard-flag {
+            font-size: 1.4rem;
+            font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif;
+        }
+
+        .leaderboard-name {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .leaderboard-score {
+            display: flex;
+            gap: 1.5rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.875rem;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .username-error {
+            margin: 0.75rem auto 1.5rem;
+            text-align: center;
+            color: var(--accent-error);
+            font-size: 0.85rem;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            background: rgba(255, 71, 87, 0.1);
+            border-radius: 20px;
+            display: inline-block;
+            border: 1px solid rgba(255, 71, 87, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            html {
+                font-size: 14px;
+            }
+
+            .container {
+                padding: 1rem;
+            }
+
+            header {
+                margin-bottom: 1.5rem;
+                padding: 1rem 0;
+            }
+
+            .user-settings {
+                gap: 0.5rem;
+            }
+
+            #usernameInput {
+                width: 120px;
+                font-size: 0.8rem;
+                padding: 0.5rem 0.875rem;
+            }
+
+            #countrySelect,
+            .theme-toggle {
+                padding: 0.5rem 0.875rem;
+                font-size: 0.75rem;
+            }
+
+            .logo {
+                font-size: clamp(1.85rem, 7vw, 2.5rem);
+            }
+
+            .tagline {
+                font-size: 0.95rem;
+            }
+
+            .stats-bar {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 0.5rem;
+                margin-bottom: 1.5rem;
+            }
+
+            .stat-card {
+                padding: 1rem 0.75rem;
+            }
+
+            .stat-value {
+                font-size: 1.5rem;
+            }
+
+            .stat-label {
+                font-size: 0.7rem;
+            }
+
+            .difficulty-selector {
+                gap: 0.5rem;
+                margin-bottom: 1.5rem;
+            }
+
+            .diff-btn {
+                padding: 0.625rem 1rem;
+                font-size: 0.75rem;
+                border-radius: 12px;
+            }
+
+            .typing-area {
+                padding: 1.25rem 1rem;
+                border-radius: 16px;
+                margin-bottom: 1.5rem;
+            }
+
+            .text-display {
+                font-size: 1.1rem;
+                line-height: 1.9;
+                padding: 1rem;
+                min-height: 120px;
+            }
+
+            .typing-input {
+                padding: 1rem;
+                font-size: 1.1rem;
+                border-radius: 12px;
+            }
+
+            .controls {
+                flex-direction: column;
+                gap: 0.75rem;
+                margin-bottom: 1.5rem;
+            }
+
+            .btn {
+                width: 100%;
+                max-width: 220px;
+                padding: 0.875rem 1.5rem;
+                font-size: 0.95rem;
+            }
+
+            .results-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .results-content {
+                padding: 1.5rem 1.25rem;
+                border-radius: 24px;
+            }
+
+            .results-title {
+                font-size: 1.5rem;
+            }
+
+            .result-value {
+                font-size: 1.5rem;
+            }
+
+            .history-section,
+            .leaderboard-section {
+                padding: 1.5rem 1rem;
+                border-radius: 20px;
+            }
+
+            .history-title {
+                font-size: 1.2rem;
+            }
+
+            .history-item,
+            .leaderboard-item {
+                flex-direction: column;
+                gap: 0.75rem;
+                text-align: center;
+                padding: 1rem;
+            }
+
+            .history-meta {
+                min-width: auto;
+            }
+
+            .history-stats {
+                justify-content: center;
+            }
+
+            .user-settings {
+                flex-wrap: wrap;
+            }
+
+            #usernameInput,
+            #countrySelect,
+            .theme-toggle {
+                flex: 1;
+                min-width: 100px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            html {
+                font-size: 13px;
+            }
+
+            .container {
+                padding: 0.75rem;
+            }
+
+            header {
+                padding: 0.75rem 0;
+            }
+
+            .user-settings {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            #usernameInput,
+            #countrySelect,
+            .theme-toggle {
+                width: 100%;
+                min-width: unset;
+            }
+
+            .stats-bar {
+                grid-template-columns: 1fr 1fr;
+                gap: 0.5rem;
+            }
+
+            .stat-card {
+                padding: 0.875rem 0.5rem;
+            }
+
+            .stat-value {
+                font-size: 1.35rem;
+            }
+
+            .difficulty-selector {
+                display: grid;
+                grid-template-columns: repeat(5, 1fr);
+                gap: 0.375rem;
+            }
+
+            .button-wrapper {
+                justify-self: center;
+            }
+
+            .diff-btn {
+                padding: 0.5rem 0.625rem;
+                font-size: 0.7rem;
+                border-radius: 10px;
+            }
+
+            .text-display {
+                font-size: 1rem;
+                line-height: 1.8;
+            }
+
+            .typing-input {
+                font-size: 1rem;
+            }
+
+            .results-modal {
+                padding: 1rem;
+            }
+
+            .results-content {
+                padding: 1.25rem 1rem;
+            }
+        }
+    </style>
+
+    <style>
+        .mobile-device {
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .touch-device .diff-btn,
+        .touch-device .btn,
+        .touch-device .theme-toggle,
+        .touch-device #usernameInput,
+        .touch-device #countrySelect {
+            min-height: 44px;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .touch-device .typing-input {
+            font-size: 16px !important;
+        }
+
+        .touch-device #usernameInput,
+        .touch-device #countrySelect {
+            font-size: 16px !important;
+        }
+
+        @media (hover: none) and (pointer: coarse) {
+            .diff-btn:hover {
+                transform: none;
+            }
+
+            .diff-btn:active {
+                transform: scale(0.95);
+            }
+
+            .stat-card:hover {
+                transform: none;
+            }
+
+            .stat-card:active {
+                transform: scale(0.98);
+            }
+
+            .btn:hover {
+                transform: none;
+            }
+
+            .btn:active {
+                transform: scale(0.96);
+            }
+        }
+
+        @supports (-webkit-touch-callout: none) {
+            .ios-keyboard-fix {
+                min-height: calc(100vh - env(safe-area-inset-bottom, 0px));
+            }
+
+            .typing-input:focus + .text-display {
+                display: none;
+            }
+        }
+
+        .mobile-device .results-modal {
+            padding-bottom: env(safe-area-inset-bottom, 20px);
+        }
+
+        .mobile-device .btn-primary {
+            padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px) / 2);
+        }
+
+        .mobile-device .theme-toggle {
+            padding: 0.75rem 1.25rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="user-settings">
+                <input type="text" id="usernameInput" placeholder="Enter username" maxlength="15">
+            <select id="countrySelect">
+                <option value="">🌍 Select Country</option>
+                    <option value="US">🇺🇸 United States</option>
+                    <option value="GB">🇬🇧 United Kingdom</option>
+                    <option value="CA">🇨🇦 Canada</option>
+                    <option value="AU">🇦🇺 Australia</option>
+                    <option value="DE">🇩🇪 Germany</option>
+                    <option value="FR">🇫🇷 France</option>
+                    <option value="ES">🇪🇸 Spain</option>
+                    <option value="IT">🇮🇹 Italy</option>
+                    <option value="JP">🇯🇵 Japan</option>
+                    <option value="KR">🇰🇷 South Korea</option>
+                    <option value="CN">🇨🇳 China</option>
+                    <option value="IN">🇮🇳 India</option>
+                    <option value="BR">🇧🇷 Brazil</option>
+                    <option value="MX">🇲🇽 Mexico</option>
+                    <option value="PH">🇵🇭 Philippines</option>
+                    <option value="ID">🇮🇩 Indonesia</option>
+                    <option value="TH">🇹🇭 Thailand</option>
+                    <option value="VN">🇻🇳 Vietnam</option>
+                    <option value="RU">🇷🇺 Russia</option>
+                    <option value="NL">🇳🇱 Netherlands</option>
+                    <option value="SE">🇸🇪 Sweden</option>
+                    <option value="AR">🇦🇷 Argentina</option>
+                    <option value="CO">🇨🇴 Colombia</option>
+                    <option value="PE">🇵🇪 Peru</option>
+                    <option value="CL">🇨🇱 Chile</option>
+                    <option value="VE">🇻🇪 Venezuela</option>
+                    <option value="PL">🇵🇱 Poland</option>
+                    <option value="CH">🇨🇭 Switzerland</option>
+                    <option value="AT">🇦🇹 Austria</option>
+                    <option value="BE">🇧🇪 Belgium</option>
+                    <option value="PT">🇵🇹 Portugal</option>
+                    <option value="GR">🇬🇷 Greece</option>
+                    <option value="NO">🇳🇴 Norway</option>
+                    <option value="DK">🇩🇰 Denmark</option>
+                    <option value="FI">🇫🇮 Finland</option>
+                    <option value="IE">🇮🇪 Ireland</option>
+                    <option value="NZ">🇳🇿 New Zealand</option>
+                    <option value="SG">🇸🇬 Singapore</option>
+                    <option value="MY">🇲🇾 Malaysia</option>
+                    <option value="PK">🇵🇰 Pakistan</option>
+                    <option value="BD">🇧🇩 Bangladesh</option>
+                    <option value="EG">🇪🇬 Egypt</option>
+                    <option value="ZA">🇿🇦 South Africa</option>
+                    <option value="NG">🇳🇬 Nigeria</option>
+                    <option value="KE">🇰🇪 Kenya</option>
+                    <option value="MA">🇲🇦 Morocco</option>
+                    <option value="SA">🇸🇦 Saudi Arabia</option>
+                    <option value="AE">🇦🇪 United Arab Emirates</option>
+                    <option value="IL">🇮🇱 Israel</option>
+                    <option value="TR">🇹🇷 Turkey</option>
+                    <option value="UA">🇺🇦 Ukraine</option>
+                    <option value="RO">🇷🇴 Romania</option>
+                    <option value="HU">🇭🇺 Hungary</option>
+                    <option value="CZ">🇨🇿 Czech Republic</option>
+                    <option value="SK">🇸🇰 Slovakia</option>
+                    <option value="HR">🇭🇷 Croatia</option>
+                    <option value="RS">🇷🇸 Serbia</option>
+                    <option value="BG">🇧🇬 Bulgaria</option>
+                    <option value="LT">🇱🇹 Lithuania</option>
+                    <option value="LV">🇱🇻 Latvia</option>
+                    <option value="EE">🇪🇪 Estonia</option>
+                    <option value="SI">🇸🇮 Slovenia</option>
+                    <option value="IS">🇮🇸 Iceland</option>
+                    <option value="LU">🇱🇺 Luxembourg</option>
+                    <option value="MT">🇲🇹 Malta</option>
+                    <option value="CY">🇨🇾 Cyprus</option>
+                </select>
+                <button type="button" id="themeToggle" class="theme-toggle">Light Mode</button>
+            </div>
+            <div class="username-error hidden" id="usernameError">Username already taken. Choose another one.</div>
+            <h1 class="logo"><span>SpeedType</span></h1>
+            <p class="tagline">Master your typing speed and accuracy</p>
+        </header>
+
+        <div class="stats-bar">
+            <div class="stat-card">
+                <div class="stat-value" id="wpm">0</div>
+                <div class="stat-label">WPM</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="accuracy">100%</div>
+                <div class="stat-label">Accuracy</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="time">60</div>
+                <div class="stat-label">Seconds</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="chars">0</div>
+                <div class="stat-label">Characters</div>
+            </div>
+        </div>
+
+        <div class="difficulty-selector">
+            <div class="button-wrapper easy">
+                <button class="diff-btn" data-diff="easy">Easy</button>
+                <div class="effect-layer"></div>
+            </div>
+            <div class="button-wrapper medium">
+                <button class="diff-btn" data-diff="medium">Medium</button>
+                <div class="effect-layer"></div>
+            </div>
+            <div class="button-wrapper hard">
+                <button class="diff-btn" data-diff="hard">Hard</button>
+                <div class="effect-layer"></div>
+            </div>
+            <div class="button-wrapper expert">
+                <button class="diff-btn" data-diff="expert">Expert</button>
+                <div class="effect-layer"></div>
+            </div>
+            <div class="button-wrapper extra">
+                <button class="diff-btn" data-diff="extra">Extra</button>
+                <canvas class="particle-canvas" width="200" height="60"></canvas>
+                <div class="effect-layer"></div>
+            </div>
+        </div>
+
+        <div class="typing-area">
+            <div class="text-display" id="textDisplay"></div>
+            <input type="text" class="typing-input" id="typingInput" placeholder="Start typing here..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-primary" id="startBtn">Start Test</button>
+            <button class="btn btn-secondary" id="resetBtn">Reset</button>
+        </div>
+
+        <div class="history-section">
+            <h2 class="history-title">Recent Sessions</h2>
+            <div class="history-list" id="historyList">
+                <div class="empty-history">No sessions yet. Start typing to see your history!</div>
+            </div>
+        </div>
+
+        <div class="leaderboard-section">
+            <h2 class="history-title">🏆 Global Leaderboard</h2>
+            <div class="leaderboard-filter">
+                <label for="difficultyFilter">Filter by Difficulty:</label>
+                <select id="difficultyFilter">
+                    <option value="all">All Difficulties</option>
+                    <option value="easy">Easy</option>
+                    <option value="medium">Medium</option>
+                    <option value="hard">Hard</option>
+                    <option value="expert">Expert</option>
+                    <option value="extra">Extra</option>
+                </select>
+            </div>
+            <div class="leaderboard-list" id="leaderboardList">
+                <div class="empty-history">No scores yet. Be the first!</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="results-modal" id="resultsModal">
+        <div class="results-content">
+            <h2 class="results-title">Test Complete!</h2>
+            <div class="results-grid">
+                <div class="result-item">
+                    <div class="result-value" id="finalWpm">0</div>
+                    <div class="result-label">WPM</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-value" id="finalAccuracy">0%</div>
+                    <div class="result-label">Accuracy</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-value" id="finalChars">0</div>
+                    <div class="result-label">Characters</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-value" id="finalErrors">0</div>
+                    <div class="result-label">Errors</div>
+                </div>
+            </div>
+            <button class="btn btn-primary" id="tryAgainBtn">Try Again</button>
+        </div>
+    </div>
+
+    <script>
+        const wordSets = {
+            easy: ['the', 'and', 'for', 'are', 'but', 'not', 'you', 'all', 'can', 'had', 'her', 'was', 'one', 'our', 'out', 'day', 'get', 'has', 'him', 'his', 'how', 'its', 'may', 'new', 'now', 'old', 'see', 'two', 'way', 'who', 'boy', 'did', 'she', 'too', 'use', 'an', 'as', 'at', 'be', 'by', 'go', 'he', 'if', 'in', 'is', 'it', 'me', 'my', 'no', 'of', 'on', 'or', 'so', 'to', 'up', 'we', 'am', 'do', 'go', 'no', 'ok', 'ay', 'hi', 'ox', 'ex', 'us', 'et', 'pa', 'ti', 'ya', 'ye', 'lo', 'ox', 'eh', 'mm', 'uh', 'um', 'hm', 'ah', 'ow', 'oi', 'oy', 'ee', 'oo', 'ie', 'ei', 'ai', 'au', 'eu', 'ou'],
+            medium: ['about', 'after', 'again', 'being', 'could', 'every', 'first', 'found', 'great', 'house', 'large', 'learn', 'never', 'other', 'place', 'plant', 'point', 'right', 'small', 'sound', 'spell', 'still', 'study', 'their', 'there', 'these', 'thing', 'think', 'three', 'water', 'where', 'which', 'world', 'write', 'years', 'below', 'bring', 'catch', 'change', 'close', 'come', 'cover', 'cross', 'dance', 'dream', 'drink', 'drive', 'early', 'enjoy', 'enter', 'equal', 'event', 'exact', 'exist', 'faith', 'fault', 'field', 'final', 'floor', 'force', 'found', 'glass', 'green', 'group', 'grown', 'happy', 'heart', 'heavy', 'horse', 'hotel', 'human', 'image', 'judge', 'known', 'laugh', 'learn', 'least', 'leave', 'level', 'light', 'local', 'logic', 'loose', 'lower', 'lucky', 'lunch', 'magic', 'major', 'march', 'match', 'maybe', 'money', 'month', 'moral', 'motor', 'mount', 'mouse', 'mouth', 'movie', 'music', 'night', 'north', 'novel', 'ocean', 'offer', 'often', 'order', 'other', 'owner', 'paint', 'party', 'peace', 'phone', 'photo', 'piece', 'pilot', 'pitch', 'place', 'plain', 'plane', 'plant', 'plate', 'power', 'press', 'price', 'pride', 'prime', 'print', 'prize', 'proof', 'proud', 'prove', 'queen', 'quick', 'quiet', 'quite', 'radio', 'raise', 'range', 'reach', 'ready', 'relax', 'reply', 'right', 'river', 'round', 'scale', 'scene', 'scope', 'score', 'sense', 'serve', 'seven', 'shall', 'shape', 'share', 'sharp', 'sheet', 'shelf', 'shell', 'shift', 'shine', 'shirt', 'shock', 'shoot', 'short', 'shout', 'shown', 'sight', 'since', 'sixth', 'skill', 'sleep', 'slide', 'small', 'smart', 'smell', 'smile', 'smoke', 'solid', 'solve', 'sorry', 'sound', 'south', 'space', 'speak', 'speed', 'spend', 'split', 'sport', 'staff', 'stage', 'stake', 'stand', 'start', 'state', 'steam', 'steel', 'steep', 'stick', 'still', 'stock', 'stone', 'stood', 'store', 'storm', 'story', 'strip', 'stuck', 'study', 'stuff', 'style', 'sugar', 'suite', 'super', 'sweet', 'table', 'taken', 'taste', 'teach', 'thank', 'theme', 'thick', 'thing', 'think', 'third', 'those', 'three', 'throw', 'tight', 'tired', 'title', 'today', 'token', 'tooth', 'topic', 'total', 'touch', 'tough', 'tower', 'track', 'trade', 'train', 'treat', 'trend', 'trial', 'trick', 'truly', 'trust', 'truth', 'twice', 'under', 'union', 'unity', 'until', 'upper', 'upset', 'urban', 'usual', 'valid', 'value', 'video', 'visit', 'vital', 'voice', 'waste', 'watch', 'water', 'weigh', 'weird', 'wheel', 'where', 'which', 'while', 'white', 'whole', 'whose', 'woman', 'women', 'world', 'worry', 'worse', 'worst', 'worth', 'would', 'wound', 'write', 'wrong', 'wrote', 'yield', 'young', 'youth', 'zebra'],
+            hard: ['absolutely', 'amazingly', 'beautiful', 'carefully', 'definitely', 'efficient', 'fantastic', 'generally', 'happy', 'important', 'judgment', 'knowledge', 'language', 'learning', 'marketing', 'military', 'mysterious', 'naturally', 'necessary', 'opinion', 'particularly', 'positive', 'president', 'probability', 'professional', 'questionable', 'really', 'recently', 'relationship', 'situation', 'sometimes', 'strength', 'successful', 'technology', 'temperature', 'understand', 'various', 'wonderful', 'absorbed', 'academy', 'accurate', 'achieved', 'acquired', 'activity', 'addition', 'adequate', 'adjacent', 'advanced', 'affected', 'approved', 'argument', 'arranged', 'assembly', 'assigned', 'assisted', 'assuming', 'attached', 'attained', 'attempts', 'attended', 'audience', 'balanced', 'bankrupt', 'bargaining', 'baseball', 'bathroom', 'becoming', 'behavior', 'believed', 'benefits', 'birthday', 'blessing', 'boundary', 'brothers', 'brutally', 'building', 'cabinets', 'calendar', 'campaign', 'captured', 'carrying', 'cassette', 'category', 'caution', 'ceiling', 'cellular', 'ceremony', 'chairman', 'champion', 'changing', 'character', 'chemicals', 'childhood', 'chocolate', 'churches', 'civilian', 'classical', 'cleaning', 'clothing', 'coastal', 'collapse', 'colonial', 'colorful', 'columbia', 'combine', 'comfort', 'commander', 'commenced', 'comment', 'company', 'compare', 'competed', 'complain', 'complete', 'complex', 'concerned', 'concluded', 'conduct', 'congress', 'connected', 'conquest', 'conserve', 'consider', 'consistent', 'constant', 'construct', 'consumer', 'contact', 'contain', 'content', 'context', 'continue', 'contract', 'contrary', 'control', 'convert', 'convince', 'cooking', 'correct', 'council', 'counter', 'country', 'covered', 'creative', 'criminal', 'critical', 'crossing', 'cultural', 'curtains', 'customer', 'daughter', 'dealing', 'decided', 'declare', 'decline', 'default', 'defeated', 'defended', 'defined', 'delayed', 'delicate', 'delivery', 'democracy', 'dependent', 'describe', 'designed', 'desired', 'desktop', 'despite', 'destroy', 'develop', 'diameter', 'diamond', 'different', 'difficult', 'digital', 'diplomat', 'directed', 'discuss', 'disease', 'display', 'dispute', 'distant', 'document', 'domestic', 'dominant', 'donation', 'doubtful', 'dozens', 'drafting', 'drama', 'dramatic', 'drinking', 'driving', 'dynamic', 'eastern', 'economic', 'educated', 'effects', 'efforts', 'elected', 'elegant', 'elements', 'elevator', 'embassy', 'emergency', 'emotional', 'emperor', 'emphasis', 'employee', 'encounter', 'encouraged', 'ended', 'endless', 'enemies', 'engaged', 'engineer', 'enhance', 'enjoyed', 'enormous', 'enterprise', 'entirely', 'entrance', 'envelope', 'environment', 'episode', 'equality', 'equation', 'escaped', 'escorted', 'essence', 'essential', 'established', 'estimate', 'ethical', 'ethnic', 'evaluate', 'evening', 'evidence', 'evident', 'examine', 'example', 'exceeded', 'excellent', 'excessive', 'excited', 'exciting', 'exclude', 'excused', 'executive', 'exercise', 'exhausted', 'exhibit', 'existed', 'expense', 'experience', 'explain', 'exploded', 'explore', 'export', 'exposed', 'express', 'extended', 'external', 'extreme', 'fabric', 'facing', 'factories', 'failure', 'fairly', 'falling', 'familiar', 'famous', 'fantasy', 'farming', 'fashion', 'fatigue', 'favor', 'favorite', 'feeding', 'feeling', 'fiction', 'fifteen', 'fighting', 'finally', 'finance', 'finding', 'fishing', 'fitness', 'flagship', 'flashing', 'flexible', 'floating', 'flowers', 'flying', 'follows', 'foolish', 'football', 'foreign', 'forestry', 'forgive', 'format', 'forming', 'formula', 'forth', 'fortune', 'forward', 'fossil', 'foster', 'foundation', 'fourteen', 'fraction', 'fragile', 'frankly', 'fraud', 'freedom', 'frequency', 'friction', 'friendly', 'friendship', 'function', 'funding', 'furniture', 'further', 'fusion', 'future', 'gaining', 'galaxy', 'gallery', 'garage', 'garden', 'gateway', 'general', 'generated', 'generous', 'genuine', 'getting', 'glances', 'global', 'gloomy', 'glorious', 'glucose', 'golden', 'governor', 'graduate', 'grammar', 'grandson', 'graphic', 'gravity', 'greater', 'greatest', 'gross', 'growing', 'growth', 'guarantee', 'guilty', 'handful', 'handles', 'hanging', 'happen', 'harbor', 'hardware', 'harmful', 'harmony', 'harvest', 'heading', 'healthy', 'hearing', 'heavily', 'heights', 'helping', 'helpless', 'heritage', 'hesitate', 'highest', 'highway', 'hiring', 'historic', 'hockey', 'holding', 'holiday', 'homeless', 'homework', 'honesty', 'hoping', 'horizon', 'horrific', 'hostile', 'housing', 'however', 'hundred', 'hunger', 'hungry', 'hurried', 'husband', 'ideal', 'identity', 'ideology', 'ignorance', 'illness', 'imagine', 'immediate', 'immense', 'impact', 'impaired', 'imperial', 'implant', 'implement', 'implied', 'imposed', 'improved', 'improving', 'inability', 'incident', 'include', 'income', 'incoming', 'increase', 'indicate', 'individual', 'industry', 'inequality', 'infantry', 'infected', 'inferior', 'infinite', 'inflation', 'influence', 'inform', 'inhabit', 'inherit', 'initial', 'injury', 'innocent', 'inspired', 'install', 'instant', 'instead', 'integer', 'integral', 'intense', 'interest', 'interim', 'interior', 'interpret', 'interval', 'interview', 'intimate', 'invasion', 'invest', 'invite', 'involve', 'irony', 'islands', 'isolated', 'itself', 'jealousy', 'jersey', 'joining', 'joints', 'journal', 'judgment', 'judicial', 'junior', 'killed', 'killer', 'killing', 'kingdom', 'kitchen', 'knowing', 'labeled', 'labor', 'ladder', 'landing', 'landlord', 'language', 'largely', 'lasting', 'lateral', 'latitude', 'launch', 'lawyer', 'leaders', 'leading', 'learned', 'learning', 'legacy', 'legally', 'legislate', 'leisure', 'lending', 'lesson', 'letters', 'liberal', 'liberty', 'libraries', 'license', 'likelihood', 'limiting', 'limited', 'lincoln', 'lining', 'lipstick', 'liquid', 'listen', 'literally', 'lively', 'loading', 'locally', 'located', 'logical', 'lonely', 'longest', 'looking', 'losing', 'lovely', 'luxury', 'machinery', 'magazine', 'magnetic', 'magnificent', 'maintain', 'majority', 'making', 'managed', 'manager', 'mandate', 'mansion', 'manual', 'mapping', 'marginal', 'marine', 'married', 'massive', 'master', 'material', 'mathematics', 'maximum', 'meaning', 'meantime', 'measure', 'mechanic', 'medical', 'medicine', 'medieval', 'meeting', 'melody', 'members', 'memorial', 'memories', 'mental', 'mentioned', 'mercury', 'merger', 'merit', 'method', 'middle', 'migrant', 'military', 'million', 'mineral', 'minimal', 'minimum', 'minister', 'ministry', 'minority', 'miracle', 'missing', 'mission', 'mistake', 'mixture', 'modeling', 'moderate', 'modern', 'modest', 'modified', 'monitor', 'monthly', 'monument', 'moral', 'moreover', 'morning', 'mortgage', 'mostly', 'mother', 'motion', 'moving', 'multiple', 'murder', 'musical', 'mystery', 'national', 'natives', 'natural', 'nearby', 'nearest', 'nearly', 'nervous', 'network', 'neutral', 'newly', 'nightmare', 'nineteen', 'nobody', 'nominal', 'normally', 'northern', 'notable', 'nothing', 'nowhere', 'nuclear', 'numerous', 'nursing', 'obesity', 'object', 'obligated', 'observe', 'obstacle', 'obvious', 'occasion', 'occupied', 'occurred', 'offense', 'offered', 'officer', 'official', 'officially', 'offline', 'opening', 'operate', 'opinion', 'opponent', 'opposed', 'opposite', 'optical', 'optimal', 'optimism', 'optional', 'orange', 'orbits', 'organic', 'organized', 'oriental', 'origins', 'ornament', 'otherwise', 'outcome', 'outdoor', 'outer', 'outfit', 'outing', 'outline', 'outlook', 'output', 'outrage', 'outside', 'overall', 'overcome', 'overlook', 'overnight', 'overseas', 'oversee', 'overview', 'ownership', 'package', 'painful', 'painting', 'palace', 'pandemic', 'parade', 'paragraph', 'parallel', 'parental', 'parish', 'parking', 'partial', 'particle', 'partner', 'passage', 'passing', 'passion', 'passive', 'pastor', 'patience', 'patient', 'pattern', 'peaceful', 'penalty', 'pending', 'peninsula', 'pension', 'percent', 'perfect', 'perform', 'perhaps', 'periodic', 'perished', 'perk', 'permanent', 'permit', 'persevere', 'persist', 'personal', 'persuade', 'petition', 'philosopher', 'photograph', 'physical', 'physics', 'picked', 'pickup', 'picture', 'pillow', 'pioneer', 'placing', 'plague', 'planned', 'planning', 'platform', 'pleasant', 'pleasure', 'pledge', 'plenty', 'plot', 'plug', 'plunge', 'poetry', 'pointer', 'polar', 'policies', 'polished', 'political', 'politician', 'polling', 'popular', 'portion', 'portrait', 'position', 'positive', 'possess', 'possible', 'possibly', 'postpone', 'potato', 'potential', 'poverty', 'powerful', 'practical', 'prayed', 'precious', 'precise', 'predict', 'prefer', 'pregnant', 'prejudice', 'premier', 'premise', 'premium', 'prepare', 'presence', 'present', 'preserve', 'president', 'pressed', 'pressure', 'prestige', 'prevent', 'previous', 'primarily', 'primary', 'prince', 'principal', 'principle', 'printed', 'printer', 'printing', 'prison', 'privacy', 'private', 'problem', 'proceed', 'process', 'produce', 'product', 'profile', 'profit', 'program', 'project', 'promise', 'promote', 'prompt', 'proper', 'properly', 'property', 'prophet', 'proposal', 'propose', 'protect', 'protest', 'proudly', 'provide', 'province', 'provoke', 'publish', 'pulling', 'punch', 'punish', 'pupil', 'purchase', 'purple', 'purpose', 'pursuit', 'qualify', 'quality', 'quantity', 'quarter', 'question', 'quickly', 'quietly', 'quota', 'quotation', 'radar', 'radial', 'radiate', 'radio', 'raising', 'random', 'ranking', 'rapid', 'rarely', 'rating', 'rational', 'reader', 'readily', 'reading', 'reality', 'realize', 'really', 'reason', 'reasonable', 'rebel', 'receipt', 'receive', 'recent', 'recently', 'receptor', 'recipe', 'recipient', 'recognition', 'recognize', 'recommend', 'record', 'recover', 'recruit', 'reduce', 'reflect', 'reform', 'refuge', 'refusal', 'refuse', 'regard', 'regime', 'region', 'regional', 'register', 'regular', 'regulate', 'reinforce', 'reject', 'relate', 'relation', 'relative', 'relaxed', 'release', 'relevant', 'reliable', 'relief', 'relieve', 'religion', 'religious', 'reluctant', 'remain', 'remaining', 'remark', 'remedy', 'remember', 'remind', 'remnant', 'remote', 'removal', 'remove', 'render', 'rental', 'repair', 'repeat', 'repeatedly', 'replace', 'replica', 'replied', 'reporter', 'represent', 'republic', 'request', 'require', 'rescue', 'research', 'reserve', 'residence', 'resident', 'resign', 'resist', 'resolve', 'resort', 'resource', 'respect', 'respond', 'response', 'restore', 'restrict', 'result', 'resume', 'retail', 'retain', 'retire', 'retreat', 'return', 'reveal', 'revelation', 'revenge', 'revenue', 'reverse', 'review', 'revise', 'revival', 'reward', 'rhetoric', 'rhythm', 'richest', 'richly', 'ridiculous', 'riding', 'rising', 'ritual', 'robbery', 'robing', 'romance', 'rotating', 'rubber', 'rubbish', 'ruling', 'running', 'rural', 'sacred', 'saddle', 'sadness', 'sailing', 'saint', 'salad', 'salary', 'salute', 'sample', 'sanction', 'sanctuary', 'saving', 'saying', 'scheme', 'school', 'science', 'scissors', 'scratch', 'screening', 'script', 'scrutiny', 'sealing', 'seating', 'secondary', 'secret', 'secretary', 'section', 'sector', 'secure', 'secured', 'security', 'segment', 'seizure', 'select', 'selection', 'selfish', 'seller', 'semester', 'seminar', 'senate', 'senator', 'sending', 'senior', 'sensation', 'sentence', 'separate', 'sequence', 'serial', 'series', 'serious', 'servant', 'served', 'server', 'service', 'session', 'setting', 'settle', 'settlement', 'severe', 'severely', 'shadow', 'shake', 'shallow', 'shame', 'shaped', 'shaping', 'sharing', 'shelter', 'sheriff', 'shield', 'shifted', 'shining', 'shipment', 'shirt', 'shock', 'shooting', 'shortage', 'shortly', 'shoulder', 'showing', 'shrinking', 'shrine', 'shrunk', 'sight', 'sign', 'signal', 'signature', 'significance', 'significant', 'silence', 'silent', 'silver', 'similar', 'simple', 'simplify', 'simply', 'simulate', 'singer', 'single', 'sister', 'sketch', 'skilled', 'skills', 'slavery', 'sleek', 'sleeping', 'slight', 'slightly', 'slim', 'slogan', 'slowly', 'slump', 'smaller', 'smoking', 'soccer', 'social', 'society', 'software', 'soldier', 'sole', 'solution', 'solving', 'somehow', 'someone', 'sometimes', 'somewhat', 'somewhere', 'song', 'soon', 'sophisticated', 'sore', 'sought', 'soul', 'sound', 'source', 'sovereign', 'spaceship', 'spacious', 'spare', 'spark', 'speak', 'speaker', 'special', 'species', 'specific', 'specified', 'spectacular', 'spectrum', 'speculation', 'speech', 'speed', 'spending', 'sphere', 'spider', 'spike', 'spirit', 'spite', 'splendid', 'splitting', 'spoke', 'spoon', 'sport', 'spotlight', 'spouse', 'spreading', 'spring', 'square', 'squeeze', 'stability', 'stadium', 'staff', 'stage', 'stained', 'staircase', 'stakeholder', 'standard', 'standing', 'star', 'stark', 'start', 'starter', 'starting', 'state', 'statement', 'station', 'statistic', 'status', 'steadily', 'steal', 'steam', 'steel', 'steep', 'steer', 'stem', 'step', 'stereo', 'stick', 'stiff', 'still', 'stimulate', 'stock', 'stole', 'stomach', 'stone', 'stood', 'stop', 'storage', 'straight', 'strain', 'strand', 'strange', 'stranger', 'strategic', 'strategy', 'stream', 'street', 'strength', 'stress', 'stretch', 'strict', 'stride', 'strike', 'string', 'strip', 'strive', 'stroke', 'strong', 'struck', 'structural', 'structure', 'struggle', 'stuck', 'student', 'studied', 'studio', 'stunning', 'subject', 'submit', 'subscribe', 'substance', 'substitute', 'subtle', 'suburb', 'succeed', 'success', 'sudden', 'suddenly', 'suffer', 'suggest', 'suicide', 'summit', 'sunlight', 'superb', 'superior', 'supplier', 'supply', 'support', 'suppose', 'supposed', 'supreme', 'surface', 'surgeon', 'surgery', 'surplus', 'surprise', 'surrender', 'surround', 'survey', 'survival', 'survive', 'suspect', 'suspend', 'sustain', 'swallow', 'swan', 'swear', 'sweat', 'sweep', 'sweet', 'swept', 'swift', 'swim', 'switch', 'symbol', 'sympathy', 'symptom', 'syndrome', 'system', 'table', 'tackle', 'tactic', 'tactics', 'tailor', 'taking', 'talent', 'talks', 'tank', 'tape', 'target', 'taught', 'taxes', 'teach', 'teacher', 'teaching', 'team', 'tear', 'technical', 'technique', 'technology', 'teenage', 'teens', 'teeth', 'telephone', 'telescope', 'television', 'telling', 'temper', 'temperature', 'temple', 'tempo', 'temporary', 'temptation', 'tender', 'tennis', 'tense', 'tension', 'tent', 'term', 'terminal', 'terminate', 'terrible', 'terribly', 'territory', 'testing', 'textbook', 'thank', 'thanks', 'theater', 'theatre', 'theft', 'theme', 'theory', 'therapy', 'there', 'therefore', 'these', 'thick', 'thief', 'thigh', 'thing', 'think', 'thinking', 'third', 'thorough', 'thoroughly', 'those', 'thought', 'thread', 'threat', 'threaten', 'threshold', 'thriller', 'throat', 'throne', 'throw', 'thrust', 'thumb', 'thunder', 'thus', 'ticket', 'tide', 'tidy', 'tiger', 'tight', 'tile', 'tilt', 'timber', 'timely', 'timing', 'tissue', 'title', 'tobacco', 'today', 'toe', 'together', 'toilet', 'token', 'tolerance', 'tolerate', 'toll', 'tonal', 'tone', 'tongue', 'tonight', 'tooth', 'topic', 'torch', 'tornado', 'torture', 'toss', 'total', 'touch', 'tough', 'tour', 'tourism', 'tourist', 'tournament', 'toward', 'tower', 'township', 'toxic', 'trace', 'track', 'tract', 'trade', 'trademark', 'trader', 'trading', 'tradition', 'traffic', 'tragedy', 'trail', 'train', 'training', 'trait', 'trance', 'transfer', 'transform', 'transit', 'translate', 'transmission', 'transmit', 'transparent', 'trash', 'travel', 'traveler', 'treasure', 'treasury', 'treat', 'treatment', 'treaty', 'tree', 'tremendous', 'trend', 'trial', 'tribe', 'tribunal', 'tribute', 'trick', 'tried', 'trigger', 'trim', 'trip', 'triple', 'triumph', 'trivial', 'trolley', 'troop', 'trophy', 'trouble', 'truck', 'truly', 'trumpet', 'trunk', 'trust', 'truth', 'trying', 'tube', 'tuition', 'tumble', 'tumor', 'tune', 'tunnel', 'turkey', 'turned', 'turner', 'turning', 'tutor', 'twice', 'twilight', 'twist', 'type', 'typical', 'tyrant', 'ultimate', 'umbrella', 'unable', 'unacceptable', 'uncertain', 'uncle', 'unconscious', 'under', 'undergo', 'understand', 'undertake', 'undesirable', 'unemployment', 'unexpected', 'unfair', 'unfold', 'unfortunate', 'unhappy', 'unhealthy', 'uniform', 'union', 'unique', 'unite', 'unity', 'universal', 'universe', 'university', 'unknown', 'unless', 'unlike', 'unload', 'unlock', 'unnecessary', 'unpleasant', 'unprecedented', 'unreal', 'unusual', 'unwanted', 'upcoming', 'update', 'upgrade', 'uphold', 'upon', 'upper', 'upright', 'upset', 'upstairs', 'urban', 'urge', 'usage', 'useful', 'useless', 'usual', 'utter', 'vacant', 'vacation', 'vaccine', 'vacuum', 'vague', 'valid', 'validate', 'valley', 'valuable', 'value', 'valve', 'vanish', 'variable', 'variation', 'varied', 'variety', 'various', 'vary', 'varying', 'vast', 'vegetable', 'vehicle', 'vein', 'velvet', 'vendor', 'vengeance', 'vent', 'venture', 'venue', 'verbal', 'verdict', 'verify', 'versatile', 'version', 'vertical', 'very', 'vessel', 'vest', 'veteran', 'veto', 'vex', 'via', 'viable', 'vibrant', 'vice', 'vicious', 'victim', 'victory', 'video', 'view', 'viewer', 'viewpoint', 'vigor', 'village', 'villain', 'vine', 'violate', 'violence', 'violent', 'violin', 'virtual', 'virtue', 'virus', 'visibility', 'visible', 'vision', 'visit', 'visitor', 'visual', 'vital', 'vitamin', 'vivid', 'vocal', 'voice', 'void', 'volcano', 'volume', 'voluntary', 'volunteer', 'vomit', 'vote', 'voter', 'voting', 'vowel', 'voyage', 'vulnerable', 'wage', 'wagon', 'waist', 'waiter', 'waiting', 'wake', 'walk', 'wall', 'wander', 'want', 'war', 'ward', 'warfare', 'warm', 'warmth', 'warn', 'warning', 'warrant', 'warrior', 'wary', 'wash', 'waste', 'watch', 'water', 'wave', 'way', 'weak', 'wealth', 'weapon', 'wear', 'weather', 'web', 'wedding', 'weed', 'week', 'weekend', 'weekly', 'weep', 'weigh', 'weight', 'weird', 'welcome', 'welfare', 'well', 'went', 'were', 'west', 'western', 'wet', 'whale', 'what', 'wheat', 'wheel', 'when', 'where', 'whereas', 'wherever', 'whether', 'which', 'while', 'whisper', 'white', 'who', 'whole', 'whom', 'whose', 'why', 'wicked', 'wide', 'widely', 'widen', 'widespread', 'widow', 'width', 'wife', 'wild', 'wildlife', 'will', 'willing', 'win', 'wind', 'window', 'wine', 'wing', 'winner', 'winter', 'wipe', 'wire', 'wisdom', 'wise', 'wish', 'wit', 'witch', 'with', 'withdraw', 'withdrawal', 'withstand', 'witness', 'woke', 'wolf', 'woman', 'women', 'won', 'wonder', 'wonderful', 'wood', 'wooden', 'wool', 'word', 'wore', 'work', 'worker', 'world', 'worm', 'worn', 'worried', 'worry', 'worse', 'worship', 'worst', 'worth', 'worthless', 'would', 'wound', 'woven', 'wrap', 'wrapper', 'wreck', 'wrist', 'write', 'writer', 'writing', 'wrong', 'wrote', 'yard', 'yeah', 'year', 'yell', 'yellow', 'yes', 'yesterday', 'yet', 'yield', 'you', 'young', 'younger', 'your', 'yours', 'yourself', 'youth', 'yuck', 'yummy', 'zeal', 'zebra', 'zero', 'zest', 'zipper', 'zone', 'zoom'],
+            expert: ['algorithm', 'authentication', 'breakthrough', 'configuration', 'demonstration', 'encephalography', 'extraordinary', 'fundamentally', 'grandmother', 'hierarchical', 'immunosuppression', 'journalism', 'knowledgeable', 'laboratory', 'magnetically', 'neighborhood', 'occasionally', 'particularly', 'phenomenon', 'professional', 'questionnaire', 'revolutionary', 'significantly', 'simultaneously', 'sophisticated', 'straightforward', 'substantially', 'temperature', 'thoroughly', 'transmission', 'unfortunately', 'visualization', 'volume', 'xylophone', 'youngster', 'zoological', 'abstract', 'abstracted', 'academy', 'accelerate', 'accentuate', 'accommodate', 'accompany', 'accumulate', 'accurate', 'accustom', 'achievement', 'acknowledge', 'acquisition', 'acquittance', 'acronym', 'activism', 'activity', 'actuality', 'actually', 'acuteness', 'adaptation', 'addendum', 'addition', 'adjacency', 'adjective', 'adjourn', 'adjudicate', 'adjustable', 'administer', 'admiral', 'admission', 'admonish', 'adoption', 'adore', 'advanced', 'advancement', 'advantage', 'advent', 'adventure', 'adversary', 'adversity', 'advertise', 'advocacy', 'advocate', 'aesthetic', 'affidavit', 'affiliate', 'affinity', 'affirmation', 'affirmative', 'affluence', 'affluent', 'affordability', 'affronted', 'aftermath', 'afterword', 'again', 'aggregate', 'aggression', 'aggressive', 'agile', 'agility', 'agnostic', 'agonize', 'agreement', 'agriculture', 'aircraft', 'airship', 'airtight', 'ajar', 'alarm', 'album', 'alchemy', 'alcohol', 'alert', 'algebra', 'algorithm', 'alias', 'alibi', 'alienate', 'alignment', 'alike', 'aliment', 'alimony', 'alliance', 'allocation', 'allotment', 'allowance', 'allude', 'allusion', 'almanac', 'almighty', 'almost', 'aloof', 'alphabet', 'already', 'alright', 'although', 'altitude', 'alumni', 'amateur', 'amazing', 'ambassador', 'amber', 'ambiance', 'ambiguity', 'ambiguous', 'ambition', 'ambitious', 'ambulance', 'ambush', 'amendment', 'amends', 'amenity', 'amiable', 'amicable', 'amid', 'amigo', 'amino', 'ammo', 'amnesty', 'among', 'amorous', 'amorphous', 'amount', 'amperage', 'amplifier', 'amplify', 'amputate', 'amused', 'anaconda', 'anaerobic', 'anagram', 'analgesic', 'analog', 'analysis', 'analyst', 'analyze', 'anarchy', 'anatomy', 'anchor', 'ancient', 'android', 'anecdote', 'anemia', 'anemic', 'anew', 'angel', 'angelic', 'anger', 'angled', 'angler', 'angry', 'anguish', 'angular', 'animal', 'animate', 'animosity', 'ankle', 'annex', 'annotate', 'announce', 'annoy', 'annual', 'anomaly', 'anonymous', 'another', 'answer', 'antacid', 'antarctic', 'anteater', 'antelope', 'antenna', 'anthem', 'anthill', 'anthology', 'anthrax', 'antibody', 'antics', 'antidote', 'antihero', 'antiquely', 'antiques', 'antithesis', 'antler', 'antonym', 'antsy', 'anvil', 'anybody', 'anymore', 'anyone', 'anything', 'anyway', 'anywhere', 'aorta', 'apart', 'apartment', 'apathy', 'aperture', 'apex', 'aphorism', 'apnea', 'apologize', 'apology', 'apostle', 'appall', 'apparatus', 'apparel', 'apparent', 'appeal', 'appear', 'appease', 'appendage', 'appendix', 'appetite', 'applaud', 'applause', 'apple', 'applied', 'apply', 'appoint', 'appraisal', 'apprecial', 'approach', 'approval', 'approve', 'apricot', 'april', 'apron', 'aptitude', 'aquifer', 'arbiter', 'arbitrary', 'arbitrate', 'arcade', 'arcane', 'archaic', 'archbishop', 'archduke', 'archer', 'archery', 'archetype', 'architect', 'archive', 'arctic', 'ardently', 'arduous', 'area', 'arena', 'argue', 'argument', 'arid', 'arise', 'armadillo', 'armband', 'armchair', 'armful', 'armhole', 'armpit', 'armrest', 'army', 'aroma', 'around', 'arousal', 'arrange', 'array', 'arrest', 'arrival', 'arrive', 'arrogance', 'arrogant', 'arrow', 'arsenal', 'arsenic', 'arson', 'arterial', 'artery', 'artful', 'arthritis', 'article', 'artifact', 'artifice', 'artisan', 'artist', 'artistic', 'artistry', 'arts', 'artwork', 'ascend', 'ascent', 'ascertain', 'ascot', 'aseptic', 'aside', 'askew', 'asleep', 'asparagus', 'aspect', 'aspen', 'asphalt', 'aspirate', 'aspire', 'aspirin', 'assail', 'assassin', 'assault', 'assemble', 'assembly', 'assert', 'assess', 'asset', 'assign', 'assist', 'associate', 'association', 'assume', 'assure', 'asterisk', 'asteroid', 'asthma', 'astound', 'astray', 'astride', 'astrology', 'astronaut', 'astronomy', 'astute', 'asylum', 'atheist', 'athlete', 'athletic', 'atlas', 'atom', 'atomic', 'atone', 'atop', 'atrium', 'atrocious', 'atrophy', 'attach', 'attack', 'attain', 'attempt', 'attend', 'attention', 'attic', 'attire', 'attitude', 'attorney', 'attract', 'attribute', 'auburn', 'auction', 'audacious', 'audible', 'audience', 'audio', 'audit', 'audition', 'auditor', 'augment', 'august', 'authentic', 'author', 'autism', 'autistic', 'auto', 'autobiography', 'autocrat', 'autograph', 'automaker', 'automate', 'automatic', 'autonomy', 'autopsy', 'autumn', 'avail', 'avalanche', 'avatar', 'avenge', 'avenue', 'average', 'aviation', 'aviator', 'avid', 'avoid', 'await', 'awaken', 'award', 'aware', 'awesome', 'awful', 'awhile', 'awkward', 'awning', 'awoke', 'axial', 'babble', 'baboon', 'backache', 'backbone', 'backdrop', 'backed', 'backer', 'backfire', 'backhand', 'backing', 'backlash', 'backlog', 'backpack', 'backrest', 'backroom', 'backshift', 'backside', 'backspin', 'backstage', 'backup', 'backward', 'backwater', 'bacon', 'bacteria', 'badge', 'badger', 'badlands', 'badness', 'baffle', 'baffled', 'bafflement', 'bagel', 'baggage', 'baggy', 'bagpipe', 'baguette', 'bailiff', 'bait', 'bakery', 'balance', 'balcony', 'bald', 'baldness', 'ballet', 'balloon', 'ballot', 'ballpark', 'ballroom', 'bamboo', 'banana', 'bananas', 'bandage', 'bandit', 'bandsaw', 'bandwidth', 'banjo', 'banker', 'banking', 'banknote', 'bankroll', 'banner', 'banquet', 'banter', 'barbecue', 'barbed', 'barbell', 'barber', 'barcode', 'barely', 'bargain', 'barge', 'baritone', 'barley', 'barman', 'barnacle', 'baron', 'barracks', 'barrage', 'barrel', 'barren', 'barrier', 'bartender', 'barter', 'baseball', 'based', 'baseline', 'basement', 'basic', 'basics', 'basin', 'basis', 'basket', 'batch', 'bathroom', 'baton', 'battalion', 'battered', 'battery', 'battle', 'bauble', 'bazaar', 'bazooka', 'beach', 'beacon', 'beagle', 'beam', 'beanbag', 'beanie', 'bear', 'beard', 'beast', 'beat', 'beaten', 'beatnik', 'beauty', 'beaver', 'became', 'because', 'become', 'bedrock', 'bedroom', 'bedside', 'bedtime', 'beehive', 'beeswax', 'beetle', 'before', 'began', 'beggar', 'begin', 'beginner', 'begonia', 'behalf', 'behave', 'behavior', 'behind', 'behold', 'being', 'belated', 'beleaguer', 'belief', 'believe', 'belittle', 'bell', 'belong', 'beloved', 'below', 'benchmark', 'beneath', 'benefactor', 'beneficial', 'benefit', 'benevolent', 'benign', 'bent', 'beret', 'berry', 'berth', 'beset', 'beside', 'besiege', 'best', 'bestow', 'beta', 'betting', 'between', 'bevel', 'beverage', 'bewilder', 'beyond', 'bias', 'biceps', 'bicker', 'bicycle', 'bid', 'bifocals', 'bigger', 'bike', 'bikini', 'bilateral', 'bile', 'bilingual', 'billboard', 'billion', 'binder', 'binding', 'bingo', 'binoculars', 'biography', 'biologist', 'biology', 'biopsy', 'biosphere', 'biotech', 'birch', 'birdbath', 'birdcage', 'birdhouse', 'birdie', 'bison', 'bistro', 'bite', 'biweekly', 'bizarre', 'blaber', 'blackbird', 'blackjack', 'blacklist', 'blackmail', 'blackout', 'blacksmith', 'bladder', 'blade', 'blame', 'blanch', 'bland', 'blanket', 'blasphemy', 'blast', 'blatant', 'blazer', 'bleach', 'bleak', 'blemish', 'blend', 'blender', 'bless', 'blessing', 'blimp', 'blink', 'bliss', 'blissful', 'blister', 'blitz', 'bloat', 'blob', 'blog', 'blogger', 'blonde', 'blood', 'bloom', 'blooper', 'blossom', 'blouse', 'blowfish', 'blubber', 'blueberry', 'blueprint', 'bluff', 'blunder', 'blunt', 'blurb', 'blurred', 'blurt', 'blush', 'boar', 'board', 'boast', 'boat', 'bobbin', 'bobcat', 'bobsled', 'bodily', 'body', 'bogey', 'boil', 'boiler', 'boldly', 'bolt', 'bonanza', 'bonbon', 'bond', 'bonding', 'bondsman', 'bonefish', 'boneless', 'bonfire', 'bongo', 'bonnet', 'bonsai', 'bonus', 'bony', 'booby', 'book', 'bookcase', 'bookend', 'bookie', 'booklet', 'bookmark', 'bookshelf', 'bookworm', 'boomerang', 'boost', 'booster', 'booth', 'bootleg', 'boots', 'border', 'bore', 'bored', 'boredom', 'boring', 'borough', 'borrow', 'borrowed', 'bosom', 'boss', 'botanical', 'botanist', 'botany', 'botch', 'both', 'bother', 'bottle', 'bottling', 'bottom', 'boudoir', 'boulder', 'boulevard', 'bounce', 'bouncer', 'bouncy', 'boundary', 'bountiful', 'bounty', 'bouquet', 'bourbon', 'boutique', 'bovine', 'bowl', 'bowling', 'boxer', 'boxing', 'boycott', 'boyfriend', 'bracelet', 'bracket', 'brag', 'braid', 'braille', 'brain', 'brainy', 'braise', 'brake', 'bramble', 'branch', 'brand', 'brandy', 'brash', 'brass', 'bravado', 'brave', 'bravery', 'bravo', 'brawl', 'brawn', 'brazen', 'brazil', 'breach', 'bread', 'break', 'breakup', 'breast', 'breath', 'breathe', 'breathy', 'bred', 'breed', 'breeder', 'breeding', 'breeze', 'breezy', 'brethren', 'briar', 'bribe', 'bribery', 'brick', 'bridal', 'bride', 'bridge', 'bridle', 'brief', 'briefing', 'brigade', 'bright', 'brighten', 'brilliant', 'brim', 'brimstone', 'bring', 'brink', 'brisket', 'briskly', 'bristle', 'brittle', 'broach', 'broad', 'broadcast', 'broaden', 'broccoli', 'brochure', 'broil', 'broiler', 'broken', 'broker', 'bronchial', 'bronco', 'bronze', 'brooch', 'brook', 'broom', 'broth', 'brother', 'brought', 'brow', 'brown', 'browse', 'browser', 'bruise', 'brunch', 'brunt', 'brush', 'brutal', 'brutality', 'brute', 'buck', 'bucket', 'buckle', 'buckshot', 'buckskin', 'buddy', 'budge', 'budget', 'buffalo', 'buffer', 'buffet', 'buggy', 'build', 'builder', 'building', 'bulb', 'bulge', 'bulk', 'bulky', 'bull', 'bulldog', 'bullet', 'bullion', 'bullock', 'bullseye', 'bully', 'bunch', 'bundle', 'bungalow', 'bunk', 'bunker', 'burden', 'bureau', 'bureaucracy', 'burger', 'burglar', 'burial', 'burned', 'burner', 'burnout', 'burp', 'burr', 'burrito', 'burro', 'burrow', 'bursar', 'burst', 'busboy', 'bush', 'bushel', 'busily', 'business', 'bust', 'bustle', 'busy', 'butcher', 'butler', 'butter', 'buttery', 'button', 'buttress', 'buxom', 'buy', 'buyer', 'buzz', 'buzzard', 'buzzer', 'bygone', 'bypass', 'byproduct', 'byte', 'byway', 'cabbage', 'cabin', 'cabinet', 'cable', 'cactus', 'caddy', 'cadence', 'cadet', 'cafe', 'cage', 'cake', 'calamari', 'calcium', 'calculate', 'calculus', 'calendar', 'calf', 'calk', 'caller', 'calling', 'calm', 'calorie', 'calzone', 'camcorder', 'came', 'camel', 'cameo', 'camera', 'camp', 'campaign', 'campfire', 'campus', 'canal', 'cancel', 'cancer', 'candid', 'candidate', 'candle', 'candy', 'cane', 'canine', 'cannon', 'cannot', 'canoe', 'canon', 'canopy', 'canyon', 'capable', 'capacity', 'capital', 'capitol', 'captain', 'caption', 'capture', 'carbon', 'cardboard', 'cardiac', 'cardigan', 'care', 'career', 'carefree', 'careful', 'cargo', 'caribou', 'carousel', 'carpenter', 'carpet', 'carriage', 'carrier', 'carrion', 'carrot', 'carry', 'cart', 'cartilage', 'cartoon', 'cartridge', 'carve', 'cascade', 'case', 'cash', 'cashew', 'cashier', 'casino', 'casserole', 'cassette', 'cast', 'castaway', 'caster', 'casting', 'castle', 'casual', 'catacomb', 'catalog', 'catalyst', 'catapult', 'cataract', 'catastrophe', 'catch', 'catcher', 'categorize', 'cater', 'caterpillar', 'cathedral', 'catholic', 'catsup', 'cattle', 'caucus', 'caught', 'cauliflower', 'caustic', 'caution', 'cautious', 'cavalier', 'cavalry', 'cave', 'cease', 'cedar', 'ceiling', 'celebrate', 'celebrity', 'celery', 'celestial', 'cell', 'cellar', 'cellist', 'cellular', 'cellulite', 'cement', 'cemetery', 'census', 'cent', 'center', 'centigrade', 'central', 'century', 'ceramic', 'cereal', 'ceremony', 'certain', 'certainty', 'certificate', 'certify', 'chain', 'chair', 'chairman', 'chairperson', 'chalk', 'challenge', 'chamber', 'champagne', 'champion', 'chance', 'change', 'channel', 'chaos', 'chapel', 'chapter', 'character', 'charge', 'chariot', 'charity', 'charm', 'charming', 'chart', 'charter', 'chase', 'chasm', 'cheap', 'cheat', 'check', 'checkbook', 'checker', 'checkout', 'cheek', 'cheer', 'cheerful', 'cheese', 'cheesy', 'chef', 'chemical', 'chemist', 'chemistry', 'cherry', 'chess', 'chest', 'chestnut', 'chew', 'chic', 'chicken', 'chief', 'child', 'childcare', 'childhood', 'chili', 'chill', 'chilly', 'chimney', 'chimpanzee', 'chin', 'chip', 'chipmunk', 'chocolate', 'choice', 'choir', 'choke', 'chomp', 'choose', 'choosy', 'chop', 'chopper', 'chord', 'chore', 'choreography', 'chorister', 'chortle', 'chowder', 'chrome', 'chuckle', 'chunk', 'church', 'chute', 'cider', 'cigar', 'cinema', 'cinnamon', 'circle', 'circuit', 'circulate', 'circumference', 'circumstance', 'circus', 'citation', 'cite', 'citizen', 'citrus', 'city', 'civic', 'civil', 'civilian', 'claim', 'clam', 'clamp', 'clap', 'clarify', 'clarinet', 'clarity', 'clash', 'clasp', 'class', 'classic', 'classical', 'classify', 'classroom', 'clatter', 'clause', 'claw', 'clay', 'clean', 'cleaner', 'cleanup', 'clear', 'clearance', 'cleat', 'cleavage', 'clever', 'click', 'client', 'cliff', 'climactic', 'climb', 'clinic', 'clip', 'clipboard', 'clippie', 'cloak', 'clock', 'clockwise', 'clone', 'close', 'closet', 'closing', 'cloth', 'cloud', 'cloudy', 'clown', 'club', 'cluck', 'clue', 'clump', 'clumsy', 'clunk', 'cluster', 'clutch', 'coach', 'coast', 'coat', 'cobalt', 'cobbler', 'cobweb', 'cocoa', 'coconut', 'cocoon', 'code', 'codify', 'coerce', 'coffee', 'coffin', 'cogent', 'cohesive', 'coil', 'coin', 'coincide', 'cold', 'collaborate', 'collapse', 'collar', 'colleague', 'collect', 'college', 'collide', 'collie', 'collision', 'colon', 'colonel', 'colonial', 'colony', 'color', 'colorful', 'colt', 'column', 'columnist', 'comb', 'combat', 'combine', 'comedy', 'comfort', 'comic', 'comma', 'command', 'commander', 'commando', 'commemorate', 'commence', 'commend', 'comment', 'commerce', 'commercial', 'commission', 'commit', 'committee', 'commodity', 'common', 'commotion', 'commune', 'communicate', 'communion', 'community', 'compact', 'company', 'compare', 'comparison', 'compass', 'compassion', 'compatible', 'compel', 'compensate', 'compete', 'competent', 'competing', 'competitive', 'competitor', 'compile', 'complacent', 'complain', 'complaint', 'complement', 'complete', 'complex', 'compliance', 'complicate', 'complied', 'compliment', 'compose', 'composer', 'composite', 'composition', 'compost', 'composure', 'compound', 'compress', 'comprise', 'compromise', 'compulsory', 'computer', 'comrade', 'concede', 'conceive', 'concentrate', 'concept', 'concern', 'concert', 'concerto', 'concession', 'conclude', 'conclusion', 'conclusive', 'concoct', 'concrete', 'concur', 'condemn', 'condense', 'condition', 'condone', 'conducive', 'conduct', 'conduit', 'cone', 'confederate', 'confer', 'conference', 'confess', 'confidence', 'confident', 'confidential', 'confiscate', 'conflict', 'conform', 'confound', 'confront', 'confuse', 'confusion', 'congenial', 'congratulate', 'congress', 'congressional', 'conjecture', 'conjunction', 'conjure', 'connect', 'connection', 'connector', 'connive', 'connoisseur', 'conquer', 'conquest', 'conscience', 'conscious', 'conscript', 'consecrate', 'consecutive', 'consensus', 'consent', 'consequence', 'conservation', 'conservative', 'conservatory', 'consider', 'consign', 'consist', 'console', 'consolidate', 'consonant', 'conspiracy', 'conspire', 'constant', 'constellation', 'consternation', 'constipate', 'constituent', 'constitute', 'constitution', 'constrain', 'constrict', 'construct', 'consult', 'consumer', 'consume', 'consumption', 'contact', 'contagion', 'contagious', 'contain', 'contaminate', 'contemplate', 'contemporary', 'contempt', 'contend', 'content', 'contentious', 'contest', 'context', 'contiguous', 'continent', 'contingent', 'continual', 'continue', 'continuity', 'continuous', 'contort', 'contour', 'contract', 'contradict', 'contradiction', 'contrary', 'contrast', 'contribute', 'contributor', 'contrite', 'control', 'controversial', 'controversy', 'controvert', 'contumacious', 'conundrum', 'convalesce', 'convene', 'convenient', 'convent', 'convention', 'converge', 'conversation', 'converse', 'convert', 'convex', 'convey', 'convict', 'conviction', 'convince', 'convivial', 'convoke', 'convoluted', 'convoy', 'cookbook', 'cooperate', 'coordinate', 'coordinator', 'copier', 'copious', 'copper', 'copy', 'copyright', 'coral', 'cord', 'cordial', 'cordon', 'core', 'cork', 'corn', 'corner', 'cornet', 'cornflake', 'cornflower', 'cornstalk', 'corona', 'corporal', 'corporate', 'corporation', 'corps', 'corpse', 'corpus', 'corral', 'correct', 'correlate', 'correspond', 'corridor', 'corrode', 'corrupt', 'corruption', 'cosmic', 'cosmonaut', 'cosmopolitan', 'cost', 'costly', 'costume', 'cotton', 'couch', 'cough', 'council', 'counsel', 'counselor', 'count', 'countdown', 'counter', 'counterfeit', 'counterpart', 'county', 'couple', 'coupon', 'courage', 'courier', 'course', 'court', 'courteous', 'courtney', 'courtship', 'cousin', 'cove', 'coven', 'covenant', 'cover', 'coverage', 'coverall', 'covert', 'cowboy', 'coyote', 'crack', 'cracker', 'cradle', 'craft', 'cram', 'cramp', 'crane', 'crash', 'crate', 'crater', 'crave', 'crawl', 'crayfish', 'crayon', 'craze', 'crazy', 'creak', 'cream', 'crease', 'create', 'creation', 'creative', 'creator', 'creature', 'credit', 'credo', 'creed', 'creek', 'creep', 'creeper', 'cremate', 'crescent', 'crest', 'crew', 'crib', 'cricket', 'crime', 'criminal', 'crimson', 'cringe', 'cripple', 'crisis', 'crisp', 'criteria', 'critic', 'critical', 'criticize', 'critique', 'croak', 'crock', 'crocodile', 'crony', 'crook', 'crooked', 'crop', 'cross', 'crossbow', 'crossfire', 'crossing', 'crossroad', 'crouch', 'crow', 'crowbar', 'crowd', 'crown', 'crucial', 'crucifix', 'crude', 'cruel', 'cruelty', 'cruise', 'crumb', 'crusade', 'crush', 'crust', 'cry', 'crystal', 'cube', 'cubicle', 'cucumber', 'cuddle', 'cue', 'culinary', 'culminate', 'culpable', 'cult', 'cultural', 'culture', 'cupboard', 'cupcake', 'curate', 'curator', 'curb', 'cure', 'curfew', 'curio', 'curious', 'curl', 'curler', 'currant', 'currency', 'current', 'curriculum', 'curry', 'curse', 'curtail', 'curtain', 'curtsey', 'curve', 'curvy', 'cushion', 'custodian', 'custody', 'custom', 'customer', 'cuticle', 'cutlet', 'cutting', 'cyan', 'cycle', 'cyclone', 'cylinder', 'cymbal', 'cynic', 'cyst', 'cytokine', 'dad', 'dagger', 'daily', 'dairy', 'daisy', 'dance', 'dandelion', 'danger', 'dangle', 'dare', 'dark', 'darkness', 'darling', 'darn', 'dart', 'dashboard', 'database', 'date', 'daughter', 'dawn', 'day', 'daybreak', 'daycare', 'daydream', 'daylight', 'daze', 'dead', 'deadline', 'deadlock', 'deaf', 'deal', 'dealer', 'debate', 'debilitate', 'debit', 'debris', 'debt', 'debut', 'decade', 'decadent', 'decaf', 'decal', 'decathlon', 'decay', 'deceased', 'deceit', 'deceive', 'december', 'decent', 'decide', 'decimal', 'decisive', 'deck', 'declaim', 'declare', 'decline', 'decode', 'decompose', 'decorate', 'decorative', 'decoy', 'decrease', 'decree', 'dedicate', 'dedicated', 'deduce', 'deduct', 'deed', 'deem', 'deep', 'deer', 'default', 'defeat', 'defect', 'defective', 'defend', 'defendant', 'defense', 'defensive', 'defer', 'deference', 'defiant', 'deficit', 'define', 'definite', 'deflate', 'deflect', 'defraud', 'defrost', 'deft', 'defunct', 'degenerate', 'degree', 'dehydrate', 'deign', 'deity', 'delay', 'delegate', 'delete', 'deleterious', 'delicate', 'delicious', 'delight', 'delimit', 'delineate', 'delinquent', 'delirium', 'deliver', 'delivery', 'delta', 'delude', 'deluge', 'delusion', 'demand', 'demanding', 'demarcate', 'demeanor', 'demented', 'demo', 'democracy', 'democrat', 'demographic', 'demon', 'demonstrate', 'demonstrative', 'demoralize', 'denial', 'denied', 'denizen', 'denote', 'denounce', 'dense', 'density', 'dent', 'dental', 'dentist', 'deny', 'deodorant', 'depart', 'department', 'departure', 'depend', 'dependent', 'depict', 'deplete', 'deplorable', 'deplore', 'deploy', 'deport', 'depose', 'deposit', 'depot', 'depraved', 'depreciate', 'depressed', 'depression', 'derail', 'derivative', 'derive', 'dermatologist', 'descent', 'describe', 'description', 'desert', 'deserve', 'design', 'designate', 'designer', 'desire', 'desk', 'desktop', 'despair', 'desperate', 'despise', 'despite', 'dessert', 'destination', 'destine', 'destiny', 'destitute', 'destroy', 'destruction', 'destructive', 'detach', 'detail', 'detain', 'detect', 'detective', 'detention', 'deter', 'detergent', 'deteriorate', 'determine', 'deterrent', 'detest', 'detonate', 'detour', 'detract', 'detriment', 'devastate', 'develop', 'device', 'devil', 'devise', 'devoid', 'devote', 'devoted', 'devotee', 'devotion', 'devour', 'devout', 'dew', 'diabetes', 'diagnose', 'diagonal', 'diagram', 'dial', 'diameter', 'diamond', 'diaper', 'diary', 'dice', 'dichotomy', 'dictate', 'dictator', 'diction', 'dictionary', 'didactic', 'diesel', 'diet', 'differ', 'difference', 'different', 'difficult', 'difficulty', 'diffuse', 'digest', 'digital', 'dignify', 'dignity', 'digress', 'dilate', 'dilemma', 'diligent', 'dilute', 'dime', 'diminish', 'dimple', 'dine', 'diner', 'dinghy', 'dingy', 'dinner', 'dinosaur', 'diode', 'dip', 'diploma', 'diplomacy', 'diplomat', 'dire', 'direct', 'direction', 'director', 'directory', 'dirt', 'dirty', 'disaccharide', 'disable', 'disagree', 'disappear', 'disappoint', 'disapprove', 'disarm', 'disarray', 'disaster', 'disastrous', 'disband', 'disbelief', 'disburse', 'disc', 'discard', 'discern', 'discharge', 'disciple', 'discipline', 'disclaim', 'disclose', 'disco', 'discount', 'discourage', 'discourse', 'discover', 'discovery', 'discreet', 'discrete', 'discretion', 'discriminate', 'discuss', 'disdain', 'disease', 'disembark', 'disengage', 'disentangle', 'disfavor', 'disgrace', 'disgruntled', 'disguise', 'disgust', 'dish', 'dishonest', 'disillusion', 'disinfect', 'disjointed', 'disk', 'dislike', 'dislocate', 'dislodge', 'dismal', 'dismantle', 'dismay', 'dismiss', 'dismissal', 'disorder', 'disorient', 'disparage', 'disparate', 'disparity', 'dispassionate', 'dispatch', 'dispel', 'dispensable', 'dispense', 'disperse', 'displace', 'display', 'displease', 'disposable', 'disposal', 'dispose', 'disposition', 'disprove', 'dispute', 'disqualify', 'disregard', 'disrespect', 'disrupt', 'dissect', 'dissent', 'dissertation', 'dissident', 'dissolve', 'dissuade', 'distance', 'distant', 'distaste', 'distill', 'distinct', 'distinguish', 'distort', 'distract', 'distress', 'distribute', 'district', 'distrust', 'disturb', 'disunite', 'ditch', 'dither', 'dive', 'diverge', 'diverse', 'diversion', 'diversity', 'divert', 'divest', 'divide', 'dividend', 'divine', 'diving', 'divisible', 'division', 'divorce', 'divulge', 'dizzy', 'docile', 'dock', 'doctor', 'doctrine', 'document', 'dodge', 'doe', 'dogma', 'doing', 'dole', 'dollar', 'dolphin', 'domain', 'dome', 'domestic', 'dominant', 'dominate', 'dominion', 'donate', 'donation', 'donkey', 'donor', 'door', 'doorbell', 'doorknob', 'doorstep', 'dorsal', 'dose', 'double', 'doubt', 'dough', 'dour', 'douse', 'down', 'downcast', 'downfall', 'downgrade', 'downhearted', 'download', 'downtown', 'downward', 'doze', 'drab', 'draft', 'drag', 'dragon', 'dragonfly', 'drain', 'drainage', 'drama', 'dramatic', 'drape', 'draw', 'drawback', 'drawer', 'drawing', 'dread', 'dreadful', 'dream', 'dreary', 'dress', 'dresser', 'dribble', 'drift', 'drill', 'drink', 'drip', 'drive', 'driven', 'driver', 'drop', 'droplet', 'dropout', 'dross', 'drove', 'drown', 'drug', 'drum', 'drunk', 'dry', 'dual', 'dub', 'dubious', 'duchy', 'duck', 'duct', 'dude', 'due', 'duel', 'duet', 'duke', 'dull', 'duly', 'dumb', 'dummy', 'dump', 'dune', 'dung', 'dungeon', 'dunk', 'duplex', 'duplicate', 'durable', 'duration', 'during', 'dusk', 'dust', 'dusty', 'duty', 'dwarf', 'dwell', 'dwelling', 'dwindle', 'dynamic', 'dynamite', 'dynasty', 'dysfunction', 'each', 'eager', 'eagle', 'ear', 'earl', 'early', 'earn', 'earnest', 'earth', 'ease', 'easel', 'east', 'Easter', 'easy', 'eat', 'eavesdrop', 'ebony', 'eccentric', 'echo', 'eclipse', 'ecliptic', 'ecology', 'economy', 'ecosphere', 'ecosystem', 'edge', 'edible', 'edit', 'edition', 'editor', 'editorial', 'educate', 'education', 'educator', 'effect', 'effective', 'effectively', 'effectuate', 'effervescence', 'efficacy', 'efficient', 'effort', 'egg', 'eight', 'eighteen', 'eighty', 'either', 'eject', 'elaborate', 'elastic', 'elate', 'elbow', 'elder', 'elect', 'election', 'elective', 'electorate', 'electric', 'electrical', 'electrician', 'electrify', 'electro', 'elegant', 'element', 'elementary', 'elephant', 'elevate', 'elevator', 'eleven', 'elicit', 'eligible', 'eliminate', 'elite', 'elixir', 'elocution', 'elongate', 'elope', 'eloquent', 'elucidate', 'elude', 'elusive', 'elves', 'embark', 'embarrass', 'embassy', 'embellish', 'ember', 'embezzle', 'emblem', 'embody', 'embolism', 'embrace', 'embroider', 'embryo', 'emerge', 'emergency', 'emigrant', 'emigrate', 'eminent', 'emit', 'emotion', 'emotional', 'emperor', 'emphasis', 'emphasize', 'emphatic', 'empirical', 'employ', 'employee', 'employer', 'emporium', 'empower', 'emptiness', 'empty', 'enable', 'enact', 'enchant', 'encircle', 'enclose', 'enclosure', 'encode', 'encompass', 'encore', 'encounter', 'encourage', 'encroach', 'encrust', 'encrypt', 'endanger', 'endear', 'endearing', 'endless', 'endorse', 'enemy', 'energy', 'enforce', 'engage', 'engagement', 'engine', 'engineer', 'engrave', 'engross', 'enhance', 'enjoy', 'enjoyable', 'enlarge', 'enlighten', 'enlist', 'enliven', 'enormous', 'enough', 'enrage', 'enrich', 'enroll', 'ensign', 'ensue', 'ensure', 'entail', 'enter', 'enterprise', 'entertain', 'enthusiasm', 'enthusiastic', 'entire', 'entirely', 'entitle', 'entity', 'entrance', 'entrant', 'entry', 'entwine', 'enumerate', 'enunciate', 'envelop', 'envelope', 'enviable', 'envious', 'environment', 'environs', 'envision', 'envoy', 'envy', 'enzyme', 'epic', 'epidemic', 'epidermis', 'epilepsy', 'epilogue', 'episode', 'epitome', 'epoch', 'equal', 'equality', 'equate', 'equation', 'equestrian', 'equilibrium', 'equip', 'equipment', 'equitable', 'equivalent', 'era', 'eradicate', 'erase', 'erect', 'erection', 'erode', 'erosion', 'erotic', 'err', 'errand', 'errant', 'erratic', 'error', 'erupt', 'escalate', 'escalator', 'escapade', 'escape', 'eschew', 'escort', 'especial', 'essay', 'essence', 'essential', 'establish', 'estate', 'esteem', 'estimate', 'estrange', 'eternal', 'eternity', 'ether', 'ethereal', 'ethical', 'ethics', 'ethnic', 'ethnography', 'evacuate', 'evade', 'evaluate', 'evaporate', 'eve', 'even', 'evening', 'event', 'eventually', 'ever', 'every', 'everybody', 'everyday', 'everyone', 'everything', 'everywhere', 'evict', 'evidence', 'evident', 'evil', 'evoke', 'evolution', 'evolve', 'exact', 'exactly', 'exaggerate', 'exalt', 'exam', 'examine', 'example', 'exasperate', 'excavate', 'exceed', 'excel', 'excellence', 'excellent', 'except', 'exception', 'excess', 'exchange', 'excise', 'excite', 'excitement', 'exciting', 'exclaim', 'exclude', 'exclusive', 'excrement', 'excuse', 'execute', 'executor', 'exemplary', 'exempt', 'exercise', 'exert', 'exhale', 'exhaust', 'exhibit', 'exhilarate', 'exhort', 'exile', 'exist', 'existence', 'exit', 'exocrine', 'exonerate', 'exorbitant', 'exorcise', 'expand', 'expansion', 'expansive', 'expect', 'expectation', 'expediency', 'expedition', 'expel', 'expend', 'expenditure', 'expense', 'expensive', 'experience', 'experiment', 'expert', 'expertise', 'expire', 'explain', 'explicit', 'explode', 'exploit', 'explore', 'explosion', 'explosive', 'export', 'expose', 'exposure', 'express', 'expression', 'expropriate', 'expunge', 'extant', 'extend', 'extension', 'extensive', 'extent', 'exterior', 'external', 'extinct', 'extinguish', 'extol', 'extort', 'extra', 'extract', 'extracurricular', 'extraordinary', 'extravagant', 'extreme', 'extremist', 'exuberance', 'exude', 'exult', 'eyebrow', 'eyelash', 'eyelid', 'eyesight', 'fabric', 'fable', 'fabric', 'facade', 'face', 'facet', 'facile', 'facilitate', 'facility', 'facing', 'facsimile', 'fact', 'faction', 'factor', 'factory', 'faculty', 'fade', 'fail', 'failing', 'failure', 'faint', 'fair', 'fairy', 'faith', 'faithful', 'fake', 'fall', 'fallacy', 'false', 'falsify', 'fame', 'familiar', 'family', 'famine', 'fan', 'fanatic', 'fancied', 'fancy', 'fantasy', 'far', 'farce', 'fare', 'farm', 'farmer', 'fascinate', 'fascinating', 'fashion', 'fast', 'fasten', 'fat', 'fatal', 'fate', 'father', 'fatigue', 'faucet', 'fault', 'faulty', 'favor', 'favorite', 'feast', 'feat', 'feature', 'February', 'federal', 'federate', 'fee', 'feeble', 'feed', 'feedback', 'feel', 'feeling', 'feet', 'feign', 'feint', 'feline', 'fell', 'fellow', 'felony', 'felt', 'female', 'feminine', 'fence', 'fend', 'ferment', 'ferret', 'ferry', 'fertile', 'fervent', 'fest', 'festival', 'festive', 'fetal', 'fetch', 'fete', 'fetid', 'fetus', 'feud', 'fever', 'few', 'fiber', 'fiction', 'fictional', 'fiddle', 'field', 'fiend', 'fierce', 'fiesta', 'fifteen', 'fifty', 'fight', 'figure', 'figurine', 'file', 'fill', 'filly', 'film', 'filter', 'filth', 'final', 'finale', 'finance', 'financial', 'find', 'fine', 'finger', 'finish', 'fire', 'fireman', 'fireplace', 'firework', 'firm', 'first', 'fish', 'fisherman', 'fist', 'fit', 'fitness', 'five', 'fix', 'fixture', 'fizz', 'fjord', 'flag', 'flair', 'flake', 'flame', 'flank', 'flare', 'flash', 'flashlight', 'flask', 'flat', 'flatten', 'flatter', 'flattery', 'flaunt', 'flavor', 'flaw', 'flawed', 'flea', 'fleck', 'fled', 'flee', 'fleece', 'fleet', 'flesh', 'flew', 'flex', 'flick', 'fling', 'flip', 'flirt', 'float', 'flock', 'flood', 'floor', 'flora', 'flour', 'flow', 'flower', 'flu', 'fluctuate', 'fluent', 'fluff', 'fluid', 'fluke', 'fluorescent', 'flush', 'flute', 'fly', 'foal', 'foam', 'focus', 'fog', 'foil', 'fold', 'folder', 'folk', 'follow', 'fond', 'food', 'fool', 'foot', 'football', 'footprint', 'for', 'forbid', 'force', 'ford', 'fore', 'forearm', 'forebear', 'forecast', 'forefather', 'forefinger', 'forego', 'foreground', 'forehead', 'foreign', 'foreman', 'foremost', 'forensic', 'forest', 'forever', 'forfeit', 'forge', 'forger', 'forgery', 'forget', 'forgive', 'fork', 'form', 'formal', 'format', 'formation', 'former', 'formidable', 'formula', 'fort', 'forth', 'fortify', 'fortress', 'fortunate', 'fortune', 'forum', 'fossil', 'foster', 'foul', 'found', 'foundation', 'founder', 'fountain', 'four', 'fourteen', 'fox', 'foyer', 'fraction', 'fracture', 'fragile', 'fragment', 'frail', 'frame', 'framework', 'franchise', 'frank', 'frantic', 'fraud', 'freak', 'free', 'freedom', 'freely', 'freeze', 'freight', 'French', 'frenzy', 'frequency', 'frequent', 'fresh', 'fret', 'friction', 'Friday', 'fridge', 'fried', 'friend', 'friendly', 'fright', 'frighten', 'fringe', 'frog', 'from', 'front', 'frontier', 'frost', 'frown', 'froze', 'fruit', 'frustrate', 'fudge', 'fuel', 'fulfill', 'full', 'fully', 'fume', 'fun', 'function', 'fund', 'fundamental', 'funeral', 'fungus', 'funnel', 'funny', 'fur', 'furious', 'furnace', 'furnish', 'furniture', 'further', 'fury', 'fuse', 'fuss', 'fustian', 'future', 'gadget', 'gaffe', 'gain', 'gait', 'galaxy', 'gale', 'gall', 'gallant', 'gallery', 'gallon', 'gallop', 'galore', 'game', 'gamma', 'gang', 'gap', 'garage', 'garden', 'garlic', 'gas', 'gasp', 'gate', 'gather', 'gauge', 'gaunt', 'gauze', 'gavel', 'gaze', 'gear', 'gecko', 'geek', 'gem', 'gene', 'general', 'generate', 'generation', 'generator', 'generic', 'generous', 'genetic', 'genie', 'genius', 'genre', 'gentle', 'gentleman', 'genuine', 'German', 'germinate', 'gesture', 'get', 'ghost', 'giant', 'gift', 'gifted', 'gig', 'giggle', 'ginger', 'giraffe', 'girl', 'give', 'glad', 'glamour', 'glance', 'gland', 'glare', 'glass', 'glaze', 'gleam', 'glee', 'glen', 'glide', 'glimmer', 'glimpse', 'globe', 'gloom', 'glory', 'gloss', 'glove', 'glow', 'glue', 'goal', 'goat', 'god', 'gold', 'golf', 'gone', 'good', 'goodness', 'goose', 'gorge', 'gorgeous', 'gorilla', 'gospel', 'gossip', 'govern', 'government', 'governor', 'gown', 'grab', 'grace', 'graceful', 'grade', 'gradient', 'grain', 'gram', 'grammar', 'grand', 'grandchild', 'granddaughter', 'grandfather', 'grandma', 'grandmother', 'grandson', 'grant', 'grape', 'graph', 'grasp', 'grass', 'grat', 'grateful', 'gratify', 'grating', 'grave', 'gravel', 'gravity', 'gray', 'graze', 'grease', 'great', 'greed', 'greedy', 'green', 'greet', 'grief', 'grill', 'grim', 'grin', 'grind', 'grip', 'grit', 'groan', 'groceries', 'groom', 'groove', 'gross', 'ground', 'group', 'grove', 'grow', 'growl', 'grown', 'growth', 'gruel', 'gruesome', 'grumble', 'grunt', 'guarantee', 'guard', 'guess', 'guest', 'guide', 'guild', 'guilt', 'guitar', 'gulf', 'gull', 'gummy', 'gun', 'guppy', 'guru', 'gush', 'gust', 'gut', 'gutter', 'guy', 'gym', 'gypsy', 'habit', 'hackerel', 'hail', 'hair', 'hairy', 'half', 'hall', 'hallmark', 'hallow', 'halt', 'halve', 'ham', 'hamburger', 'hammer', 'hammock', 'hand', 'handbag', 'handful', 'handicap', 'handle', 'handsome', 'handwriting', 'handy', 'hang', 'hangar', 'hanger', 'hankering', 'happen', 'happily', 'happy', 'harass', 'harbor', 'hard', 'hardly', 'hardship', 'hardware', 'hare', 'harm', 'harmony', 'harsh', 'harvest', 'hash', 'haste', 'hasty', 'hat', 'hatch', 'hatchet', 'hate', 'hatred', 'haul', 'have', 'haven', 'havoc', 'hawk', 'hay', 'hazard', 'haze', 'hazel', 'head', 'headache', 'heal', 'health', 'heap', 'hear', 'hearing', 'heart', 'heartbeat', 'heat', 'heath', 'heave', 'heavy', 'hedge', 'heel', 'height', 'heir', 'heirloom', 'held', 'helicopter', 'helium', 'helix', 'hello', 'helm', 'helmet', 'help', 'helpful', 'hem', 'hemisphere', 'hen', 'hence', 'her', 'herald', 'herb', 'herbal', 'herd', 'here', 'hereditary', 'hero', 'heroin', 'heron', 'hers', 'hesitate', 'hey', 'hiccup', 'hide', 'high', 'highlight', 'highway', 'hijack', 'hike', 'hill', 'him', 'himself', 'hint', 'hippo', 'hire', 'his', 'hiss', 'history', 'hit', 'hitch', 'hive', 'hoard', 'hobby', 'hockey', 'hold', 'hole', 'holiday', 'hollow', 'holster', 'holy', 'home', 'homeless', 'homesick', 'homework', 'honest', 'honey', 'honor', 'hood', 'hoof', 'hook', 'hope', 'hopeful', 'horizon', 'horn', 'horrible', 'horror', 'horse', 'horseshoe', 'hose', 'hospital', 'host', 'hostage', 'hostile', 'hot', 'hotel', 'hound', 'hour', 'house', 'hover', 'how', 'however', 'howl', 'hub', 'huddle', 'hue', 'hug', 'huge', 'hull', 'human', 'humble', 'humid', 'humor', 'hundred', 'hung', 'hungry', 'hunt', 'hurricane', 'hurry', 'hurt', 'husband', 'hut', 'hybrid', 'hydrant', 'hydrogen', 'hyena', 'hymn', 'hyphen', 'ice', 'icicle', 'idea', 'ideal', 'identical', 'identify', 'identity', 'ideology', 'idiom', 'idiot', 'idle', 'ignite', 'ignore', 'ill', 'illegal', 'illicit', 'illness', 'illuminate', 'illusion', 'illustrate', 'image', 'imagine', 'imbue', 'imitate', 'immediate', 'immense', 'immigrant', 'immigrate', 'imminent', 'immune', 'impact', 'impair', 'impale', 'impart', 'impeach', 'impede', 'imperative', 'imperfect', 'imperial', 'implement', 'implicate', 'implicit', 'implore', 'imply', 'import', 'impose', 'impossible', 'impress', 'imprint', 'imprison', 'improper', 'improve', 'improvise', 'impulse', 'inability', 'inaccessible', 'inaccurate', 'inactive', 'inadequate', 'inadvertent', 'inalienable', 'inappropriate', 'incapable', 'incapacitate', 'incense', 'incentive', 'incident', 'incite', 'incline', 'include', 'inclusive', 'income', 'incoming', 'incomplete', 'inconceivable', 'inconsistent', 'incontinence', 'incorporate', 'incorrect', 'increase', 'incredible', 'increment', 'incur', 'indebted', 'indeed', 'indefinite', 'indulge', 'industry', 'inevitable', 'inexpensive', 'infamous', 'infant', 'infect', 'infer', 'inference', 'inferior', 'infinite', 'infirmary', 'inflame', 'inflate', 'inflection', 'inflict', 'influence', 'inform', 'information', 'infrared', 'infrastructure', 'infrequent', 'inherit', 'inhibit', 'initial', 'initiate', 'injure', 'injury', 'injustice', 'ink', 'inmate', 'inner', 'innocent', 'innovation', 'insect', 'insert', 'inside', 'insight', 'insignificant', 'insist', 'insomnia', 'inspect', 'inspiration', 'inspire', 'install', 'instance', 'instant', 'instead', 'instinct', 'institute', 'instruct', 'instrument', 'insufficient', 'insulate', 'insult', 'insurance', 'intact', 'integrate', 'integrity', 'intellect', 'intend', 'intense', 'intensity', 'intent', 'intention', 'inter', 'interact', 'intercept', 'interest', 'interfere', 'interim', 'interior', 'intermediate', 'international', 'internet', 'interpret', 'interrupt', 'interval', 'intervene', 'interview', 'intestine', 'intimate', 'into', 'intricate', 'intrigue', 'introduce', 'intrude', 'intuit', 'invade', 'invalid', 'invaluable', 'invasion', 'invest', 'investigate', 'invincible', 'invite', 'invoke', 'involuntary', 'involve', 'invulnerable', 'iris', 'iron', 'irony', 'irregular', 'irrelevant', 'irresponsible', 'irrigate', 'irritate', 'island', 'isle', 'isolate', 'issue', 'item', 'ivory', 'jacket', 'jade', 'jail', 'jam', 'jar', 'jaw', 'jazz', 'jealous', 'jeans', 'jelly', 'jewel', 'job', 'jog', 'join', 'joint', 'joke', 'jolly', 'jolt', 'journal', 'journey', 'joy', 'judge', 'jug', 'juice', 'jump', 'junction', 'jungle', 'junior', 'junk', 'jury', 'just', 'justice', 'juvenile', 'kale', 'kangaroo', 'keen', 'keep', 'kennel', 'kept', 'kernel', 'key', 'khaki', 'kick', 'kid', 'kidnap', 'kidney', 'kill', 'killer', 'kiln', 'kilo', 'kilogram', 'kilometer', 'kind', 'kindle', 'king', 'kingdom', 'kiosk', 'kiss', 'kit', 'kitchen', 'kite', 'kitten', 'kiwi', 'knee', 'kneel', 'knife', 'knight', 'knit', 'knob', 'knock', 'knot', 'know', 'knowledge', 'knuckle', 'koala', 'label', 'labor', 'lace', 'lack', 'ladder', 'lady', 'laid', 'lake', 'lamb', 'lame', 'lamp', 'land', 'landlord', 'lane', 'language', 'lap', 'laptop', 'large', 'laser', 'lasso', 'last', 'late', 'later', 'lateral', 'latest', 'laugh', 'launch', 'laundry', 'lava', 'law', 'lawn', 'lawsuit', 'layer', 'layout', 'lazy', 'lead', 'leader', 'leaf', 'league', 'leak', 'lean', 'leap', 'learn', 'lease', 'least', 'leave', 'lecture', 'led', 'left', 'leg', 'legacy', 'legal', 'legend', 'legible', 'legislation', 'legitimate', 'leisure', 'lemon', 'lemur', 'lend', 'length', 'lens', 'leopard', 'lesson', 'let', 'letter', 'level', 'lever', 'liability', 'liar', 'liberal', 'liberty', 'librarian', 'library', 'license', 'lick', 'lie', 'life', 'lift', 'light', 'like', 'limb', 'lime', 'limit', 'limp', 'line', 'linen', 'link', 'lion', 'lip', 'liquid', 'list', 'listen', 'literally', 'literate', 'literature', 'litigation', 'litter', 'little', 'live', 'liver', 'livid', 'living', 'lizard', 'load', 'loan', 'lobby', 'local', 'lock', 'locker', 'lodge', 'lofty', 'logic', 'logo', 'lonely', 'long', 'look', 'loom', 'loop', 'loose', 'loot', 'lord', 'lose', 'loss', 'lost', 'lot', 'lottery', 'loud', 'lounge', 'love', 'lover', 'low', 'loyal', 'luck', 'lucky', 'luggage', 'lull', 'lumber', 'lump', 'lumpy', 'lunch', 'lung', 'lure', 'lurk', 'lush', 'lust', 'luxury', 'lying', 'lymph', 'lynx', 'lyrics', 'macabre', 'machine', 'mad', 'made', 'magazine', 'magnet', 'magnetic', 'magnificent', 'magnitude', 'maid', 'mail', 'maim', 'main', 'make', 'male', 'malice', 'malign', 'mall', 'malnutrition', 'mama', 'mammal', 'man', 'manage', 'mandate', 'mandolin', 'mane', 'mango', 'maniac', 'manipulate', 'mankind', 'manner', 'manor', 'map', 'maple', 'marble', 'march', 'mare', 'margin', 'marine', 'mark', 'market', 'marriage', 'marsh', 'marshmallow', 'martial', 'marvel', 'masculine', 'mash', 'mask', 'mass', 'massacre', 'massage', 'mast', 'master', 'mat', 'match', 'mate', 'material', 'math', 'matrix', 'matter', 'mature', 'maul', 'maximum', 'may', 'maybe', 'mayor', 'maze', 'meadow', 'meal', 'mean', 'meander', 'meaning', 'means', 'meantime', 'measure', 'meat', 'medal', 'media', 'medical', 'medicate', 'medieval', 'mediocre', 'medium', 'meet', 'melee', 'melon', 'melt', 'member', 'memento', 'memo', 'memoir', 'memory', 'menace', 'mend', 'mental', 'mention', 'mentor', 'menu', 'merit', 'merry', 'mesh', 'message', 'messy', 'metal', 'meteor', 'method', 'metro', 'microbe', 'microphone', 'microwave', 'midday', 'middle', 'midnight', 'might', 'mild', 'mile', 'militia', 'milk', 'mill', 'million', 'mime', 'mind', 'mine', 'miniature', 'minimum', 'minion', 'minister', 'minor', 'mint', 'minus', 'minute', 'mirror', 'mirth', 'misbehave', 'mischief', 'miser', 'misery', 'miss', 'missile', 'mission', 'mist', 'mistake', 'mix', 'moan', 'mob', 'mobile', 'mock', 'mode', 'model', 'moderate', 'modern', 'modest', 'modify', 'moist', 'mold', 'molecule', 'mom', 'moment', 'momentum', 'monarch', 'money', 'monitor', 'monk', 'monkey', 'monster', 'month', 'moon', 'moose', 'mop', 'moral', 'more', 'moreover', 'morning', 'morsel', 'mortal', 'mosque', 'moss', 'most', 'moth', 'mother', 'motion', 'motivate', 'motive', 'motor', 'motto', 'mount', 'mountain', 'mouse', 'mouth', 'move', 'much', 'mud', 'muffle', 'mug', 'multiply', 'mumble', 'munch', 'mural', 'murder', 'murmur', 'muscle', 'museum', 'mushroom', 'music', 'must', 'mustard', 'mute', 'mutter', 'mutton', 'mutual', 'muzzle', 'myriad', 'myself', 'mystery', 'myth', 'naive', 'name', 'nap', 'napkin', 'narrow', 'nasty', 'nation', 'native', 'nature', 'nausea', 'naval', 'navigate', 'navy', 'near', 'nearly', 'neat', 'necessary', 'neck', 'need', 'needle', 'neglect', 'negotiate', 'neighbor', 'neither', 'neon', 'nephew', 'nerve', 'nest', 'net', 'network', 'neutral', 'never', 'new', 'news', 'next', 'nice', 'niche', 'niece', 'night', 'nightmare', 'nimbus', 'nine', 'nineteen', 'ninety', 'ninja', 'nipple', 'nitrogen', 'nobody', 'nod', 'noise', 'noisy', 'nomad', 'nominate', 'none', 'noodle', 'noon', 'nor', 'norm', 'normal', 'north', 'nose', 'notable', 'note', 'nothing', 'notice', 'notify', 'notion', 'notorious', 'nourish', 'novel', 'now', 'nowhere', 'nozzle', 'nuclear', 'nucleus', 'nude', 'numb', 'nurse', 'nurture', 'nut', 'oak', 'oath', 'obey', 'object', 'objective', 'oblige', 'oblique', 'oblong', 'obscene', 'obscure', 'observe', 'obsess', 'obstacle', 'obstinate', 'obtain', 'obvious', 'occasion', 'occupy', 'occur', 'ocean', 'octopus', 'odd', 'offend', 'offense', 'offer', 'office', 'officer', 'official', 'offload', 'often', 'oil', 'okay', 'old', 'olive', 'omen', 'omit', 'once', 'one', 'onion', 'only', 'onset', 'onto', 'open', 'operate', 'opinion', 'opponent', 'opportunity', 'oppose', 'opposite', 'oppress', 'optic', 'option', 'oracle', 'oral', 'orange', 'orate', 'orchard', 'orchestra', 'order', 'ordinary', 'organ', 'organic', 'orient', 'origin', 'original', 'ornament', 'orphan', 'ostrich', 'other', 'otherwise', 'ouch', 'ought', 'ounce', 'our', 'out', 'outcome', 'outer', 'outfit', 'outing', 'outline', 'outlook', 'output', 'outside', 'oval', 'oven', 'over', 'overall', 'overcome', 'overjoyed', 'overlook', 'overnight', 'overseas', 'oversee', 'oversight', 'overt', 'overweight', 'ow', 'owl', 'own', 'owner', 'oxide', 'oxygen', 'oyster', 'ozone', 'pace', 'pack', 'package', 'paddle', 'page', 'paid', 'pail', 'pain', 'paint', 'pair', 'palace', 'pale', 'palm', 'pan', 'panda', 'pane', 'panel', 'panic', 'panther', 'pants', 'paper', 'parade', 'paradise', 'paragraph', 'parallel', 'paralysis', 'paralyze', 'parameter', 'paranoid', 'parcel', 'pardon', 'parent', 'parish', 'park', 'parody', 'parrot', 'part', 'particle', 'particular', 'partner', 'party', 'pass', 'passage', 'passenger', 'passion', 'passive', 'past', 'paste', 'pat', 'patch', 'path', 'patience', 'patient', 'patriot', 'patrol', 'patron', 'pattern', 'pause', 'pave', 'paw', 'pay', 'peace', 'peach', 'peak', 'peanut', 'pear', 'pearl', 'pecan', 'peck', 'pedal', 'pedestrian', 'peek', 'peel', 'peer', 'pen', 'penalty', 'pencil', 'pendulum', 'penetrate', 'penny', 'people', 'pepper', 'per', 'perceive', 'percent', 'perfect', 'perform', 'perfume', 'perhaps', 'period', 'perish', 'permit', 'person', 'personal', 'perspective', 'persuade', 'pest', 'pet', 'petition', 'petty', 'phase', 'phone', 'photo', 'phrase', 'physical', 'piano', 'pick', 'picnic', 'picture', 'pie', 'piece', 'pig', 'pigeon', 'pile', 'pill', 'pillar', 'pillow', 'pilot', 'pin', 'pine', 'pink', 'pint', 'pipe', 'pirate', 'pistol', 'pit', 'pitch', 'pizza', 'place', 'placid', 'plague', 'plain', 'plan', 'plane', 'planet', 'plank', 'plant', 'plate', 'platform', 'play', 'please', 'pleasure', 'pledge', 'plenty', 'plot', 'plough', 'plow', 'plug', 'plum', 'plump', 'plunder', 'plunge', 'plus', 'pocket', 'poem', 'poet', 'point', 'poison', 'poke', 'pole', 'police', 'polish', 'polite', 'pond', 'pony', 'pool', 'poor', 'pop', 'popular', 'porch', 'pork', 'port', 'porter', 'portion', 'portrait', 'pose', 'position', 'positive', 'possess', 'possible', 'post', 'pot', 'potato', 'potential', 'potter', 'pouch', 'pound', 'pour', 'poverty', 'powder', 'power', 'practice', 'praise', 'pray', 'prayer', 'precious', 'precise', 'predict', 'prefer', 'pregnant', 'prejudice', 'premier', 'prepare', 'presence', 'present', 'preserve', 'president', 'press', 'pressure', 'prestige', 'pretty', 'prevail', 'prevent', 'prey', 'price', 'pride', 'priest', 'primary', 'prime', 'prince', 'principal', 'print', 'prior', 'prism', 'prison', 'private', 'prize', 'probe', 'problem', 'proceed', 'process', 'produce', 'product', 'profile', 'profit', 'program', 'project', 'prominent', 'promise', 'promote', 'prompt', 'proof', 'proper', 'property', 'prophet', 'proposal', 'propose', 'prosecute', 'prospect', 'prosper', 'protect', 'protest', 'proud', 'prove', 'provide', 'province', 'provoke', 'prune', 'psalm', 'psychic', 'pub', 'public', 'publish', 'pudding', 'puff', 'pull', 'pulp', 'pulse', 'puma', 'pump', 'punch', 'punish', 'pup', 'pupil', 'puppet', 'puppy', 'purchase', 'pure', 'purple', 'purpose', 'purse', 'push', 'put', 'puzzle', 'pyramid', 'quack', 'quail', 'quake', 'quality', 'quantity', 'quarantine', 'queen', 'query', 'quest', 'question', 'queue', 'quick', 'quiet', 'quilt', 'quirk', 'quit', 'quite', 'quota', 'quote', 'rabbit', 'race', 'rack', 'radar', 'radiate', 'radio', 'rage', 'raid', 'rail', 'rain', 'raise', 'rake', 'ramble', 'ranch', 'random', 'range', 'rank', 'rapid', 'rare', 'raspberry', 'rat', 'rate', 'rather', 'ratio', 'rational', 'raven', 'raw', 'ray', 'razor', 'reach', 'react', 'read', 'reader', 'ready', 'real', 'realize', 'realm', 'rear', 'reason', 'rebel', 'build', 'recall', 'receive', 'recent', 'recipe', 'recipient', 'recognition', 'recognize', 'recoil', 'recommend', 'record', 'recover', 'recruit', 'rectify', 'recycle', 'red', 'redeem', 'reduce', 'reed', 'reef', 'reel', 'refer', 'refine', 'reflect', 'reform', 'refrain', 'refresh', 'refrigerator', 'refuge', 'refuse', 'regal', 'regard', 'regardless', 'regime', 'region', 'regional', 'register', 'regret', 'regular', 'regulate', 'reign', 'rein', 'reject', 'rejoice', 'relate', 'relative', 'relax', 'release', 'relevant', 'reliable', 'relief', 'relieve', 'religion', 'reluctant', 'rely', 'remain', 'remark', 'remedy', 'remember', 'remind', 'remote', 'remove', 'render', 'renew', 'rent', 'repair', 'repeat', 'repel', 'reply', 'report', 'represent', 'repress', 'reproach', 'republic', 'reputation', 'request', 'require', 'rescue', 'resent', 'reserve', 'reside', 'resign', 'resist', 'resolution', 'resolve', 'resort', 'resource', 'respect', 'respond', 'response', 'rest', 'restaurant', 'restore', 'restrain', 'restrict', 'result', 'resume', 'retail', 'retain', 'retire', 'retreat', 'return', 'reveal', 'revenge', 'revenue', 'reverse', 'review', 'revise', 'revive', 'revolve', 'reward', 'rhetoric', 'rhyme', 'rhythm', 'rib', 'ribbon', 'rice', 'rich', 'rid', 'ride', 'ridge', 'rifle', 'right', 'rigid', 'rim', 'ring', 'riot', 'rip', 'ripe', 'rise', 'risk', 'ritual', 'rival', 'river', 'road', 'roam', 'roar', 'roast', 'rob', 'robe', 'robot', 'robust', 'rock', 'rod', 'rode', 'role', 'roll', 'romance', 'roof', 'room', 'root', 'rope', 'rose', 'rot', 'rotate', 'rotor', 'rotten', 'rouge', 'rough', 'round', 'route', 'routine', 'row', 'royal', 'rub', 'rubber', 'rubbish', 'rubble', 'ruby', 'rudimentary', 'ruffle', 'rug', 'ruin', 'rule', 'rumble', 'run', 'runway', 'rural', 'rush', 'rust', 'rustic', 'sack', 'sad', 'saddle', 'sadness', 'safe', 'safety', 'saga', 'sage', 'sail', 'saint', 'sake', 'salad', 'salary', 'sale', 'salesman', 'saliva', 'salmon', 'salon', 'salsa', 'salt', 'salute', 'same', 'sample', 'sand', 'sandal', 'sandwich', 'sane', 'sang', 'santa', 'sauce', 'sauna', 'savage', 'save', 'savings', 'saw', 'say', 'scale', 'scallop', 'scan', 'scandal', 'scant', 'scar', 'scare', 'scarf', 'scary', 'scatter', 'scene', 'scent', 'scheme', 'scholar', 'school', 'science', 'scissors', 'scoff', 'scold', 'scoop', 'scooter', 'scope', 'score', 'scorn', 'scout', 'scrap', 'scratch', 'scream', 'screen', 'screw', 'script', 'scroll', 'scrub', 'sea', 'seal', 'seam', 'search', 'season', 'seat', 'second', 'secret', 'secretary', 'sector', 'secure', 'see', 'seed', 'seek', 'seem', 'segment', 'seize', 'seldom', 'select', 'self', 'sell', 'semester', 'seminar', 'senate', 'senator', 'send', 'senior', 'sensation', 'sense', 'sensor', 'sent', 'sentence', 'sentiment', 'separate', 'sequence', 'serial', 'series', 'serious', 'servant', 'serve', 'service', 'session', 'set', 'settle', 'setup', 'seven', 'sever', 'several', 'severe', 'sew', 'shade', 'shadow', 'shaft', 'shake', 'shall', 'shallow', 'shame', 'shape', 'share', 'shark', 'sharp', 'shave', 'she', 'shed', 'sheep', 'sheer', 'sheet', 'shelf', 'shell', 'shelter', 'sheriff', 'shield', 'shift', 'shine', 'shiny', 'ship', 'shiver', 'shock', 'shoe', 'shoot', 'shop', 'shore', 'short', 'shot', 'should', 'shout', 'shove', 'show', 'shower', 'shred', 'shrimp', 'shrine', 'shrink', 'shrug', 'shuffle', 'shun', 'shut', 'shy', 'sick', 'side', 'siege', 'sigh', 'sight', 'sign', 'signal', 'silence', 'silent', 'silk', 'silly', 'silver', 'similar', 'simple', 'simulate', 'simultaneous', 'sin', 'since', 'sing', 'singer', 'single', 'sink', 'sip', 'sir', 'siren', 'sister', 'sit', 'site', 'situation', 'six', 'sixteen', 'sixty', 'sized', 'skate', 'skeleton', 'ski', 'skill', 'skin', 'skip', 'skirt', 'skull', 'sky', 'slab', 'slack', 'slain', 'slam', 'slang', 'slap', 'slash', 'slate', 'slave', 'sleek', 'sleep', 'sleeve', 'slice', 'slide', 'slight', 'slim', 'slime', 'sling', 'slip', 'slippery', 'slit', 'slope', 'slot', 'slow', 'slum', 'small', 'smart', 'smash', 'smell', 'smile', 'smoke', 'snack', 'snail', 'snake', 'snap', 'snare', 'snarl', 'sneak', 'sneer', 'sniff', 'snore', 'snort', 'snout', 'snow', 'so', 'soak', 'soap', 'soar', 'sob', 'sober', 'sock', 'socket', 'soft', 'soil', 'solar', 'sold', 'soldier', 'sole', 'solemn', 'solid', 'solve', 'some', 'somebody', 'somehow', 'someone', 'something', 'sometime', 'sometimes', 'somewhat', 'somewhere', 'son', 'song', 'sonic', 'soon', 'soot', 'sore', 'sorrow', 'sorry', 'sort', 'soul', 'sound', 'soup', 'sour', 'source', 'south', 'southern', 'space', 'spade', 'span', 'spare', 'spark', 'speak', 'speaker', 'spear', 'special', 'species', 'specific', 'specimen', 'spectacle', 'speculation', 'speech', 'speed', 'spell', 'spend', 'sphere', 'spice', 'spider', 'spike', 'spin', 'spine', 'spiral', 'spirit', 'spit', 'spite', 'splash', 'split', 'spoil', 'spoke', 'sponge', 'spoon', 'sport', 'spot', 'spouse', 'spray', 'spread', 'spring', 'sprint', 'spur', 'squad', 'square', 'squeeze', 'squirrel', 'stack', 'staff', 'stage', 'stain', 'stair', 'stake', 'stale', 'stall', 'stamp', 'stand', 'standard', 'staple', 'star', 'stare', 'stark', 'start', 'starve', 'state', 'station', 'statistic', 'statue', 'status', 'stay', 'steak', 'steal', 'steam', 'steel', 'steep', 'steer', 'stem', 'step', 'stereo', 'stick', 'stiff', 'still', 'stimulus', 'sting', 'stink', 'stir', 'stock', 'stole', 'stomach', 'stone', 'stood', 'stop', 'store', 'storm', 'story', 'stout', 'stove', 'straight', 'strain', 'strand', 'strange', 'stranger', 'strap', 'straw', 'stray', 'street', 'stress', 'stretch', 'strict', 'stride', 'strike', 'string', 'strip', 'strive', 'stroke', 'strong', 'struck', 'structure', 'struggle', 'stubborn', 'stuck', 'student', 'studied', 'studio', 'study', 'stuff', 'stumble', 'stump', 'stun', 'stunt', 'style', 'subject', 'submit', 'substance', 'subtle', 'suburb', 'subway', 'succeed', 'success', 'such', 'sudden', 'sue', 'suffer', 'sugar', 'suggest', 'suit', 'sum', 'summit', 'sun', 'sung', 'sunny', 'super', 'superior', 'supervise', 'supper', 'supplement', 'supply', 'support', 'suppose', 'suppress', 'sure', 'surface', 'surge', 'surprise', 'surrender', 'surround', 'survey', 'survival', 'survive', 'suspect', 'suspend', 'sustain', 'swallow', 'swamp', 'swan', 'swarm', 'swear', 'sweat', 'sweep', 'sweet', 'swell', 'swept', 'swift', 'swim', 'swing', 'switch', 'sword', 'symbol', 'sympathy', 'symphony', 'symptom', 'syndrome', 'system', 'table', 'tablet', 'tackle', 'tactful', 'tag', 'tail', 'take', 'tale', 'talent', 'talk', 'tall', 'tank', 'tap', 'tape', 'target', 'task', 'taste', 'taught', 'taxi', 'tea', 'teach', 'team', 'tear', 'tease', 'tech', 'tedious', 'teenager', 'teeth', 'telephone', 'telescope', 'tell', 'temper', 'temperature', 'template', 'tempo', 'temporary', 'temptation', 'tend', 'tender', 'tennis', 'tense', 'tent', 'term', 'terminal', 'terrible', 'territory', 'terror', 'test', 'text', 'than', 'thank', 'that', 'the', 'theater', 'their', 'them', 'theme', 'then', 'theory', 'there', 'therefore', 'these', 'thick', 'thief', 'thin', 'thing', 'think', 'third', 'thirst', 'this', 'thorn', 'those', 'though', 'thought', 'thread', 'threat', 'three', 'thrill', 'thrive', 'throat', 'throne', 'through', 'throw', 'thumb', 'thunder', 'thus', 'tick', 'ticket', 'tide', 'tidy', 'tier', 'tie', 'tiger', 'tight', 'tile', 'tilt', 'time', 'timid', 'tint', 'tiny', 'tip', 'tired', 'tissue', 'title', 'toad', 'toast', 'today', 'toe', 'tofu', 'together', 'toilet', 'token', 'told', 'tolerance', 'tolerant', 'tolerate', 'toll', 'tomato', 'tomb', 'tomorrow', 'ton', 'tone', 'tongue', 'tonic', 'tonight', 'too', 'tool', 'tooth', 'top', 'topic', 'topple', 'torch', 'tornado', 'tortoise', 'toss', 'total', 'touch', 'tough', 'tour', 'tournament', 'toward', 'tower', 'town', 'toxic', 'toy', 'trace', 'track', 'trade', 'traffic', 'tragic', 'trail', 'train', 'trait', 'tram', 'trance', 'transfer', 'transform', 'transit', 'translate', 'translucent', 'transparent', 'trap', 'trash', 'travel', 'tray', 'treason', 'treasure', 'treat', 'tree', 'tremendous', 'trend', 'trial', 'tribe', 'trick', 'tried', 'trigger', 'trim', 'trip', 'trophy', 'trouble', 'trousers', 'truck', 'true', 'trumpet', 'trunk', 'trust', 'truth', 'try', 'tube', 'tuck', 'tuft', 'tug', 'tuition', 'tumble', 'tumor', 'tune', 'tunic', 'tunnel', 'turban', 'turf', 'turn', 'turtle', 'tutor', 'twice', 'twig', 'twilight', 'twin', 'twist', 'two', 'type', 'tyrant', 'ugly', 'ulcer', 'ultimate', 'umbrella', 'unable', 'unacceptable', 'unaware', 'unbearable', 'unbelievable', 'uncertain', 'uncle', 'uncomfortable', 'unconscious', 'under', 'undergo', 'understand', 'undertake', 'undo', 'undone', 'undoubtedly', 'undue', 'uneasy', 'unemployed', 'unemployment', 'unexpected', 'unfair', 'unfold', 'unfortunate', 'unhappy', 'unhealthy', 'uniform', 'unilateral', 'union', 'unique', 'unite', 'unity', 'universal', 'universe', 'unknown', 'unlawful', 'unlike', 'unlikely', 'unload', 'unlock', 'unnecessary', 'unpleasant', 'unprecedented', 'unpredictable', 'unusual', 'unveil', 'unwanted', 'unwise', 'up', 'upbeat', 'upcoming', 'update', 'upgrade', 'uphold', 'upon', 'upper', 'upright', 'uprising', 'upset', 'upside', 'upstairs', 'uptight', 'urban', 'urge', 'urgent', 'usage', 'use', 'used', 'useful', 'useless', 'usual', 'utility', 'utter', 'vacant', 'vacation', 'vaccine', 'vacuum', 'vague', 'vain', 'vale', 'valid', 'valley', 'valuable', 'value', 'valve', 'van', 'vanish', 'vanity', 'variable', 'variation', 'varied', 'variety', 'various', 'vary', 'vase', 'vast', 'vegetable', 'vehicle', 'vein', 'velvet', 'vendor', 'vengeance', 'vent', 'ventriloquist', 'venture', 'venue', 'verb', 'verbal', 'verdict', 'verify', 'versatile', 'verse', 'version', 'vertical', 'very', 'vessel', 'vest', 'veteran', 'vex', 'via', 'viable', 'vibrant', 'vice', 'vicious', 'victim', 'victory', 'video', 'view', 'viewer', 'vigil', 'vigor', 'vile', 'village', 'villain', 'vine', 'violate', 'violence', 'violent', 'violet', 'violin', 'virtual', 'virtue', 'virus', 'visibly', 'vision', 'visit', 'visitor', 'visual', 'vital', 'vivid', 'vocal', 'vodka', 'voice', 'volatile', 'volcano', 'volume', 'voluntary', 'volunteer', 'vote', 'voter', 'vouch', 'vowel', 'voyage', 'vulnerable', 'wade', 'wafer', 'wage', 'wagon', 'waist', 'wait', 'waiter', 'wake', 'walk', 'wall', 'wander', 'want', 'war', 'ward', 'wardrobe', 'warm', 'warn', 'warp', 'wary', 'wash', 'waste', 'watch', 'water', 'wave', 'wavy', 'wax', 'way', 'weak', 'wealth', 'weapon', 'wear', 'weasel', 'weather', 'web', 'wedding', 'wedge', 'weed', 'week', 'weep', 'weigh', 'weight', 'weird', 'welcome', 'weld', 'welfare', 'well', 'went', 'wept', 'were', 'west', 'wet', 'whale', 'what', 'wheat', 'wheel', 'when', 'where', 'whether', 'which', 'while', 'whip', 'whisper', 'whistle', 'white', 'who', 'whole', 'whom', 'whose', 'why', 'wicked', 'wide', 'widow', 'width', 'wife', 'wild', 'will', 'willing', 'win', 'wind', 'window', 'wine', 'wing', 'wink', 'winner', 'winter', 'wipe', 'wire', 'wisdom', 'wise', 'wish', 'wit', 'witch', 'with', 'withdraw', 'within', 'without', 'witness', 'woe', 'wolf', 'woman', 'wonder', 'wood', 'wooden', 'wool', 'word', 'work', 'world', 'worm', 'worn', 'worried', 'worry', 'worse', 'worship', 'worst', 'worth', 'would', 'wound', 'wrap', 'wrapper', 'wrath', 'wreck', 'wrestle', 'wring', 'wrist', 'write', 'wrong', 'wrote', 'yard', 'yarn', 'yeah', 'year', 'yell', 'yellow', 'yes', 'yet', 'yield', 'you', 'young', 'your', 'youth', 'zebra', 'zero', 'zest', 'zinc', 'zone', 'zoom'],
+            extra: ['brainrot', 'hyperfixation', 'schadenfreude', 'synesthesia', 'paracosm', 'nostalgia', 'cognitive', 'delirium', 'obsession', 'ethereal', 'labyrinthine', 'melancholy', 'kaleidoscope', 'phantasmagoria', 'existential', 'meticulous', 'anachronism', 'pseudoscience', 'quarantine', 'cryptic', 'aesthetic', 'whimsical', 'serendipity', 'cornucopia', 'euphoria', 'mellifluous', 'idyll', 'subliminal', 'enigma', 'reverie', 'psychedelic', 'celestial', 'effervescent', 'ephemeral', 'incredulous', 'omniscient', 'perception', 'transcendent', 'vaporwave', 'aberration', 'abyssal', 'accretion', 'aerogel', 'aether', 'agnostic', 'alchemy', 'ambrosia', 'anomaly', 'antipode', 'apocryphal', 'apogee', 'arcane', 'asymptote', 'atavism', 'autonomous', 'belligerent', 'bifurcation', 'biodiversity', 'cacophony', 'caliginous', 'candescence', 'capricious', 'cataclysm', 'chaos', 'chimerical', 'chronicle', 'cinematic', 'cogitation', 'consortium', 'cosmic', 'counterpoint', 'cryptic', 'crystalline', 'curiosity', 'dappled', 'decadence', 'delirious', 'dematerialize', 'descendant', 'diaphanous', 'didactic', 'diffraction', 'dilettante', 'discombobulate', 'dissonance', 'dreamscape', 'echolocation', 'efflorescence', 'elucubration', 'empyrean', 'enchantment', 'enervate', 'epiphany', 'equanimity', 'equivocate', 'erudite', 'esoteric', 'ethereal', 'evanescent', 'exacerbate', 'exaltation', 'excogitate', 'exsanguinate', 'facetious', 'farrago', 'fathomless', 'feckless', 'felicity', 'fenestral', 'flabbergasted', 'flummox', 'fugacious', 'gambit', 'gossamer', 'grandiloquent', 'halcyon', 'hallowed', 'harbinger', 'hegemony', 'heresy', 'heterogeneous', 'hiatus', 'homeostasis', 'hypnagogic', 'iconoclast', 'ignominious', 'imbroglio', 'impervious', 'inchoate', 'incipient', 'indefatigable', 'ineffable', 'ineluctable', 'inexorable', 'infinitesimal', 'innocuous', 'insouciant', 'iridescent', 'juxtaposition', 'kismet', 'labyrinth', 'loquacious', 'luminescent', 'madrigal', 'malleable', 'meander', 'mellifluous', 'mendacious', 'mercurial', 'miraculous', 'misanthrope', 'nadir', 'nebulous', 'nefarious', 'nemesis', 'nocturnal', 'nonchalant', 'numinous', 'obfuscate', 'obstreperous', 'omnipotent', 'onerous', 'opalescent', 'oscillate', 'ostentatious', 'panacea', 'panorama', 'paradox', 'paragon', 'parapsychology', 'parsimonious', 'patina', 'pecuniary', 'perfidious', 'permutation', 'perspicacious', 'phosphorescent', 'pseudonym', 'quixotic', 'rambunctious', 'recalcitrant', 'redolent', 'refulgent', 'remuneration', 'resplendent', 'sagacious', 'salient', 'sanguine', 'scintillate', 'serendipitous', 'sesquipedalian', 'silhouette', 'surreptitious', 'susurrus', 'sycophant', 'taciturn', 'tantamount', 'temerity', 'tenebrous', 'tesseract', 'thermodynamic', 'tintinnabulation', 'torpid', 'truculent', 'ubiquitous', 'ultraviolet', 'umbrage', 'uncouth', 'undulate', 'untoward', 'vagrant', 'vellichor', 'verisimilitude', 'vicissitude', 'wanderlust', 'winsome', 'zephyr']
+        };
+
+        let currentWords = [];
+        let currentIndex = 0;
+        let correctChars = 0;
+        let incorrectChars = 0;
+        let totalTyped = 0;
+        let startTime = null;
+        let timerInterval = null;
+        let countdownInterval = null;
+        let timeLeft = 60;
+        let typedText = '';
+        let isRunning = false;
+        let difficulty = 'easy';
+        let completedWords = 0;
+        let history = [];
+        
+        const countryFlags = {
+            'US': '🇺🇸', 'GB': '🇬🇧', 'CA': '🇨🇦', 'AU': '🇦🇺',
+            'DE': '🇩🇪', 'FR': '🇫🇷', 'ES': '🇪🇸', 'IT': '🇮🇹',
+            'JP': '🇯🇵', 'KR': '🇰🇷', 'CN': '🇨🇳', 'IN': '🇮🇳',
+            'BR': '🇧🇷', 'MX': '🇲🇽', 'PH': '🇵🇭', 'ID': '🇮🇩',
+            'TH': '🇹🇭', 'VN': '🇻🇳', 'RU': '🇷🇺', 'NL': '🇳🇱', 'SE': '🇸🇪',
+            'AR': '🇦🇷', 'CO': '🇨🇴', 'PE': '🇵🇪', 'CL': '🇨🇱', 'VE': '🇻🇪',
+            'PL': '🇵🇱', 'CH': '🇨🇭', 'AT': '🇦🇹', 'BE': '🇧🇪', 'PT': '🇵🇹',
+            'GR': '🇬🇷', 'NO': '🇳🇴', 'DK': '🇩🇰', 'FI': '🇫🇮', 'IE': '🇮🇪',
+            'NZ': '🇳🇿', 'SG': '🇸🇬', 'MY': '🇲🇾', 'PK': '🇵🇰', 'BD': '🇧🇩',
+            'EG': '🇪🇬', 'ZA': '🇿🇦', 'NG': '🇳🇬', 'KE': '🇰🇪', 'MA': '🇲🇦',
+            'SA': '🇸🇦', 'AE': '🇦🇪', 'IL': '🇮🇱', 'TR': '🇹🇷', 'UA': '🇺🇦',
+            'RO': '🇷🇴', 'HU': '🇭🇺', 'CZ': '🇨🇿', 'SK': '🇸🇰', 'HR': '🇭🇷',
+            'RS': '🇷🇸', 'BG': '🇧🇬', 'LT': '🇱🇹', 'LV': '🇱🇻', 'EE': '🇪🇪',
+            'SI': '🇸🇮', 'IS': '🇮🇸', 'LU': '🇱🇺', 'MT': '🇲🇹', 'CY': '🇨🇾'
+        };
+
+        let username = localStorage.getItem('speedtype_username') || '';
+        let country = localStorage.getItem('speedtype_country') || '';
+        let leaderboard = JSON.parse(localStorage.getItem('speedtype_leaderboard')) || [];
+        let theme = localStorage.getItem('speedtype_theme') || 'dark';
+        
+        const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth < 768;
+        const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+
+        if (isMobile) {
+            document.body.classList.add('mobile-device');
+        }
+
+        if (isTouchDevice) {
+            document.body.classList.add('touch-device');
+        }
+
+        const textDisplay = document.getElementById('textDisplay');
+        const themeToggle = document.getElementById('themeToggle');
+        const typingInput = document.getElementById('typingInput');
+        const startBtn = document.getElementById('startBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const resultsModal = document.getElementById('resultsModal');
+        const tryAgainBtn = document.getElementById('tryAgainBtn');
+        const diffButtons = document.querySelectorAll('.diff-btn');
+
+        const wpmDisplay = document.getElementById('wpm');
+        const accuracyDisplay = document.getElementById('accuracy');
+        const timeDisplay = document.getElementById('time');
+        const charsDisplay = document.getElementById('chars');
+        const usernameError = document.getElementById('usernameError');
+
+        function normalizeUsername(name) {
+            return name.trim().toLowerCase();
+        }
+
+        function applyTheme(value) {
+            theme = value;
+            document.body.classList.toggle('light-mode', theme === 'light');
+            if (themeToggle) {
+                themeToggle.textContent = theme === 'light' ? 'Dark Mode' : 'Light Mode';
+            }
+            localStorage.setItem('speedtype_theme', theme);
+        }
+
+        function initializeThemeToggle() {
+            if (!themeToggle) return;
+            themeToggle.addEventListener('click', () => {
+                applyTheme(theme === 'light' ? 'dark' : 'light');
+            });
+        }
+
+        function beginCountdown() {
+            if (isRunning || countdownInterval) return;
+            let countdown = 3;
+            startBtn.disabled = true;
+            startBtn.textContent = `Starting in ${countdown}...`;
+
+            countdownInterval = setInterval(() => {
+                countdown -= 1;
+                if (countdown > 0) {
+                    startBtn.textContent = `Starting in ${countdown}...`;
+                } else {
+                    clearInterval(countdownInterval);
+                    countdownInterval = null;
+                    startTest();
+                }
+            }, 1000);
+        }
+
+        function isDuplicateUsername(name) {
+            const normalized = normalizeUsername(name);
+            if (!normalized) return false;
+            return leaderboard.some(entry => normalizeUsername(entry.username) === normalized && normalizeUsername(username) !== normalized);
+        }
+
+        function setUsername(value) {
+            const trimmed = value.trim();
+            if (!trimmed) {
+                usernameError.classList.add('hidden');
+                username = '';
+                localStorage.setItem('speedtype_username', '');
+                startBtn.disabled = false;
+                return true;
+            }
+
+            if (isDuplicateUsername(trimmed)) {
+                usernameError.textContent = 'Username already taken. Choose another one.';
+                usernameError.classList.remove('hidden');
+                startBtn.disabled = true;
+                return false;
+            }
+
+            usernameError.classList.add('hidden');
+            username = trimmed;
+            localStorage.setItem('speedtype_username', username);
+            startBtn.disabled = false;
+            return true;
+        }
+
+        function generateWords() {
+            const words = wordSets[difficulty];
+            const result = [];
+            for (let i = 0; i < 30; i++) {
+                const word = words[Math.floor(Math.random() * words.length)];
+                result.push(word);
+            }
+            return result;
+        }
+
+        function renderText() {
+            var words = wordSets[difficulty];
+            var result = [];
+            for (var i = 0; i < 30; i++) {
+                result.push(words[Math.floor(Math.random() * words.length)]);
+            }
+            currentWords = result;
+            currentIndex = 0;
+            
+            var html = '';
+            for (var i = 0; i < currentWords.length; i++) {
+                var word = currentWords[i];
+                for (var j = 0; j < word.length; j++) {
+                    var status = (i === 0 && j === 0) ? 'current' : 'pending';
+                    html += '<span class="char ' + status + '">' + word[j] + '</span>';
+                }
+                if (i < currentWords.length - 1) {
+                    html += ' ';
+                }
+            }
+            
+            textDisplay.innerHTML = html;
+        }
+
+        function getCharElements() {
+            return document.querySelectorAll('.char');
+        }
+
+        function updateStats() {
+            const elapsedTime = Math.max(60 - timeLeft, 1);
+            const wpm = Math.round((correctChars / 5) / (elapsedTime / 60)) || 0;
+            const accuracy = totalTyped > 0 ? Math.round((correctChars / totalTyped) * 100) : 100;
+            
+            wpmDisplay.textContent = wpm;
+            accuracyDisplay.textContent = accuracy + '%';
+            charsDisplay.textContent = correctChars + incorrectChars;
+            timeDisplay.textContent = timeLeft;
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timeDisplay.textContent = timeLeft;
+                
+                if (timeLeft <= 0) {
+                    endTest();
+                }
+            }, 1000);
+        }
+
+        function startTest(initialInput = '') {
+            if (isRunning) return;
+            clearInterval(countdownInterval);
+            countdownInterval = null;
+            
+            isRunning = true;
+            typedText = '';
+            currentIndex = 0;
+            correctChars = 0;
+            incorrectChars = 0;
+            totalTyped = 0;
+            timeLeft = 60;
+            completedWords = 0;
+            startTime = Date.now();
+            
+            resultsModal.classList.remove('show');
+            renderText();
+            typingInput.value = initialInput;
+            typingInput.disabled = false;
+            typingInput.focus();
+            startBtn.textContent = 'Running...';
+            startBtn.disabled = true;
+            updateStats();
+            startTimer();
+            
+            if (initialInput) {
+                handleInput();
+            }
+        }
+
+        function endTest() {
+            isRunning = false;
+            clearInterval(timerInterval);
+            typingInput.disabled = true;
+            
+            const wpm = Math.round((correctChars / 5) / ((60 - timeLeft) / 60)) || 0;
+            const accuracy = totalTyped > 0 ? Math.round((correctChars / totalTyped) * 100) : 100;
+            const totalChars = correctChars + incorrectChars;
+            
+            document.getElementById('finalWpm').textContent = wpm;
+            document.getElementById('finalAccuracy').textContent = accuracy + '%';
+            document.getElementById('finalChars').textContent = totalChars;
+            document.getElementById('finalErrors').textContent = incorrectChars;
+            
+            const session = {
+                wpm: wpm,
+                accuracy: accuracy,
+                chars: totalChars,
+                difficulty: difficulty,
+                date: new Date().toLocaleString()
+            };
+            history.unshift(session);
+            if (history.length > 20) history.pop();
+            saveHistory();
+            renderHistory();
+            
+            if (wpm > 0) {
+                addToLeaderboard(wpm, accuracy);
+            }
+            
+            resultsModal.classList.add('show');
+            startBtn.textContent = 'Start Test';
+            startBtn.disabled = false;
+        }
+
+        function resetTest() {
+            isRunning = false;
+            clearInterval(timerInterval);
+            clearInterval(countdownInterval);
+            countdownInterval = null;
+            
+            typedText = '';
+            currentIndex = 0;
+            correctChars = 0;
+            incorrectChars = 0;
+            totalTyped = 0;
+            timeLeft = 60;
+            completedWords = 0;
+            startTime = null;
+            
+            renderText();
+            typingInput.value = '';
+            typingInput.disabled = false;
+            wpmDisplay.textContent = '0';
+            accuracyDisplay.textContent = '100%';
+            timeDisplay.textContent = '60';
+            charsDisplay.textContent = '0';
+            startBtn.textContent = 'Start Test';
+            startBtn.disabled = false;
+            resultsModal.classList.remove('show');
+        }
+
+        function handleInput() {
+            if (!isRunning) {
+                if (typingInput.value.length > 0 && !startTime) {
+                    const initialText = typingInput.value;
+                    startTest(initialText);
+                }
+                return;
+            }
+            
+            const input = typingInput.value;
+            const typedLetters = input.replace(/\s+/g, '');
+            const chars = getCharElements();
+            
+            correctChars = 0;
+            incorrectChars = 0;
+            totalTyped = typedLetters.length;
+            
+            for (let i = 0; i < chars.length; i++) {
+                const charSpan = chars[i];
+                const expected = charSpan.textContent;
+                if (i < typedLetters.length) {
+                    const actual = typedLetters[i];
+                    if (actual === expected) {
+                        charSpan.className = 'char correct';
+                        correctChars++;
+                    } else {
+                        charSpan.className = 'char incorrect';
+                        incorrectChars++;
+                    }
+                } else {
+                    charSpan.className = 'char pending';
+                }
+            }
+            
+            if (chars[currentIndex]) {
+                chars[currentIndex].classList.remove('current');
+            }
+            currentIndex = typedLetters.length;
+            if (chars[currentIndex]) {
+                chars[currentIndex].classList.add('current');
+            }
+            
+            if (typedLetters.length >= chars.length) {
+                typingInput.value = '';
+                typedText = '';
+                currentIndex = 0;
+                renderText();
+            }
+            
+            updateStats();
+        }
+
+        function saveHistory() {
+            localStorage.setItem('speedtype_history', JSON.stringify(history));
+        }
+
+        function loadHistory() {
+            const saved = localStorage.getItem('speedtype_history');
+            if (saved) {
+                history = JSON.parse(saved);
+                renderHistory();
+            }
+        }
+
+        function renderHistory() {
+            const historyList = document.getElementById('historyList');
+            
+            if (history.length === 0) {
+                historyList.innerHTML = '<div class="empty-history">No sessions yet. Start typing to see your history!</div>';
+                return;
+            }
+            
+            historyList.innerHTML = history.map(session => `
+                <div class="history-item ${session.difficulty || 'easy'}">
+                    <div class="history-meta">
+                        <span class="history-date">${session.date}</span>
+                        <span class="history-badge badge-${session.difficulty || 'easy'}">${(session.difficulty || 'easy').toUpperCase()}</span>
+                    </div>
+                    <div class="history-stats">
+                        <span class="history-wpm">${session.wpm} WPM</span>
+                        <span class="history-accuracy">${session.accuracy}%</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderLeaderboard() {
+            const leaderboardList = document.getElementById('leaderboardList');
+            const filterSelect = document.getElementById('difficultyFilter');
+            const selectedDifficulty = filterSelect ? filterSelect.value : 'all';
+            
+            let filteredLeaderboard = leaderboard;
+            if (selectedDifficulty !== 'all') {
+                filteredLeaderboard = leaderboard.filter(entry => entry.difficulty === selectedDifficulty);
+            }
+            
+            if (filteredLeaderboard.length === 0) {
+                leaderboardList.innerHTML = '<div class="empty-history">No scores yet for this difficulty. Be the first!</div>';
+                return;
+            }
+            
+            const sorted = [...filteredLeaderboard].sort((a, b) => b.wpm - a.wpm).slice(0, 20);
+            
+            leaderboardList.innerHTML = sorted.map((entry, index) => {
+                const flag = countryFlags[entry.country] || (entry.country ? entry.country : '🌍');
+                return `
+                <div class="leaderboard-item">
+                    <span class="leaderboard-rank rank-${index + 1}">#${index + 1}</span>
+                    <div class="leaderboard-user">
+                        <span class="leaderboard-flag">${flag}</span>
+                        <span class="leaderboard-name">${entry.username}</span>
+                    </div>
+                    <div class="leaderboard-score">
+                        <span class="history-wpm">${entry.wpm} WPM</span>
+                        <span class="history-accuracy">${entry.accuracy}%</span>
+                    </div>
+                </div>
+            `}).join('');
+        }
+
+        function addToLeaderboard(wpm, accuracy) {
+            if (!username || !country) return;
+            
+            const normalized = normalizeUsername(username);
+            const existing = leaderboard.find(entry => normalizeUsername(entry.username) === normalized);
+            if (existing) {
+                existing.country = country;
+                existing.wpm = wpm;
+                existing.accuracy = accuracy;
+                existing.date = new Date().toLocaleDateString();
+                existing.difficulty = difficulty; // Add difficulty
+            } else {
+                leaderboard.push({
+                    username: username,
+                    country: country,
+                    wpm: wpm,
+                    accuracy: accuracy,
+                    date: new Date().toLocaleDateString(),
+                    difficulty: difficulty // Add difficulty
+                });
+            }
+            
+            localStorage.setItem('speedtype_leaderboard', JSON.stringify(leaderboard));
+            renderLeaderboard();
+        }
+
+        function initUserSettings() {
+            const usernameInput = document.getElementById('usernameInput');
+            const countrySelect = document.getElementById('countrySelect');
+            
+            if (username) usernameInput.value = username;
+            if (country) countrySelect.value = country;
+            setUsername(username);
+            
+            usernameInput.addEventListener('input', () => {
+                setUsername(usernameInput.value);
+            });
+            
+            countrySelect.addEventListener('change', () => {
+                country = countrySelect.value;
+                localStorage.setItem('speedtype_country', country);
+            });
+        }
+
+        diffButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.button-wrapper').forEach(w => w.classList.remove('active'));
+                btn.closest('.button-wrapper').classList.add('active');
+                difficulty = btn.dataset.diff;
+                resetTest();
+            });
+        });
+
+        typingInput.addEventListener('input', handleInput);
+
+        if (isMobile || isTouchDevice) {
+            typingInput.setAttribute('inputmode', 'text');
+            typingInput.setAttribute('autocomplete', 'off');
+            typingInput.setAttribute(' autocorrect', 'off');
+            typingInput.setAttribute('spellcheck', 'false');
+
+            typingInput.addEventListener('touchstart', () => {
+                if (!isRunning && !resultsModal.classList.contains('show')) {
+                    typingInput.focus();
+                }
+            }, { passive: true });
+
+            document.addEventListener('touchstart', (e) => {
+                if (!typingInput.contains(e.target) && isRunning) {
+                    typingInput.focus();
+                }
+            }, { passive: true });
+        }
+
+        startBtn.addEventListener('click', beginCountdown);
+        resetBtn.addEventListener('click', () => resetTest());
+        tryAgainBtn.addEventListener('click', () => {
+            resultsModal.classList.remove('show');
+            resetTest();
+        });
+        
+        resultsModal.addEventListener('click', (event) => {
+            if (event.target === resultsModal) {
+                resultsModal.classList.remove('show');
+            }
+        });
+        
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') {
+                resultsModal.classList.remove('show');
+            }
+        });
+
+        // Initialize everything
+        applyTheme(theme);
+        initializeThemeToggle();
+        renderText();
+        loadHistory();
+        initUserSettings();
+        renderLeaderboard();
+
+        // Set initial active difficulty button
+        document.querySelector(`.button-wrapper.${difficulty}`).classList.add('active');
+
+        // Add event listener for difficulty filter
+        const difficultyFilter = document.getElementById('difficultyFilter');
+        if (difficultyFilter) {
+            difficultyFilter.addEventListener('change', renderLeaderboard);
+        }
+
+        // Add interactive button effects
+        document.querySelectorAll('.button-wrapper').forEach(wrapper => {
+            const btn = wrapper.querySelector('.diff-btn');
+            
+            // 3D tilt effect based on cursor position
+            wrapper.addEventListener('mousemove', e => {
+                const rect = wrapper.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                const rotateX = (y - centerY) / 5; // Sensitivity adjustment
+                const rotateY = (centerX - x) / 5;
+                btn.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+            });
+            
+            wrapper.addEventListener('mouseleave', () => {
+                btn.style.transform = '';
+            });
+        });
+
+        // Particle system for Extra button
+        const extraCanvas = document.querySelector('.button-wrapper.extra .particle-canvas');
+        if (extraCanvas) {
+            const ctx = extraCanvas.getContext('2d');
+            let particles = [];
+            
+            function createParticle() {
+                return {
+                    x: Math.random() * extraCanvas.width,
+                    y: Math.random() * extraCanvas.height,
+                    vx: (Math.random() - 0.5) * 2,
+                    vy: (Math.random() - 0.5) * 2,
+                    life: 100,
+                    color: `hsl(${Math.random() * 360}, 70%, 60%)`
+                };
+            }
+            
+            function updateParticles() {
+                particles.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.life--;
+                    if (p.life <= 0) {
+                        p.x = Math.random() * extraCanvas.width;
+                        p.y = Math.random() * extraCanvas.height;
+                        p.life = 100;
+                    }
+                });
+            }
+            
+            function drawParticles() {
+                ctx.clearRect(0, 0, extraCanvas.width, extraCanvas.height);
+                particles.forEach(p => {
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+            }
+            
+            // Initialize particles
+            for (let i = 0; i < 20; i++) {
+                particles.push(createParticle());
+            }
+            
+            // Animation loop
+            function animateParticles() {
+                updateParticles();
+                drawParticles();
+                requestAnimationFrame(animateParticles);
+            }
+            animateParticles();
+        }
+    </script>
+</body>
+</html>
